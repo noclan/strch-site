@@ -30,6 +30,9 @@
   .result .meta { color:var(--mut); font-size:13.5px; }
   .dl { display:block; text-align:center; text-decoration:none; margin-top:12px; padding:15px; border-radius:14px; font-weight:700; background:var(--grn); color:#04150a; }
   .dl.alt { background:#16202b; color:var(--txt); border:1px solid var(--line); }
+  .seg { display:flex; background:#0b1118; border:1px solid var(--line); border-radius:14px; padding:4px; margin-bottom:12px; }
+  .seg button { flex:1; border:none; background:transparent; color:var(--mut); padding:11px; border-radius:11px; }
+  .seg button.on { background:var(--grn); color:#04150a; }
   .chips { margin-top:22px; display:flex; flex-wrap:wrap; gap:8px; }
   .chip { font-size:13px; color:var(--mut); border:1px solid var(--line); padding:6px 12px; border-radius:999px; }
   .chip b { color:#7be495; }
@@ -44,6 +47,7 @@
   <p class="sub">Tempel link video, tekan unduh. Beres.</p>
 
   <div class="box">
+    <div class="seg"><button id="modeVideo" class="on">Video</button><button id="modeMp3">MP3</button></div>
     <input id="url" type="url" inputmode="url" placeholder="Tempel link TikTok / X / Instagram / YouTube…" autocomplete="off">
     <div class="row">
       <button id="paste">Tempel</button>
@@ -63,6 +67,9 @@
 </div>
 <script>
 const $ = id => document.getElementById(id);
+let mode="video";
+$("modeVideo").onclick=()=>{mode="video";$("modeVideo").classList.add("on");$("modeMp3").classList.remove("on");};
+$("modeMp3").onclick=()=>{mode="mp3";$("modeMp3").classList.add("on");$("modeVideo").classList.remove("on");};
 const status = (t, err) => { const s=$("status"); s.textContent=t; s.className=err?"err":""; };
 $("paste").onclick = async () => { try { $("url").value = await navigator.clipboard.readText(); } catch(e){ status("Browser nggak ngasih izin tempel otomatis, tempel manual aja ya.", true); } };
 $("url").addEventListener("keydown", e => { if (e.key==="Enter") $("go").click(); });
@@ -81,10 +88,10 @@ async function tiktok(url){
   if (d.cover) h+='<img src="'+esc(d.cover)+'" alt="">';
   h+="<h3>"+esc(d.title||"Video TikTok")+"</h3>";
   h+='<p class="meta">@'+esc(d.author&&d.author.unique_id||"")+(d.duration?" · "+d.duration+" detik":"")+"</p>";
-  if (d.hdplay) h+='<a class="dl" href="'+esc(d.hdplay)+'" target="_blank" rel="noopener">Unduh video HD (tanpa watermark)"+mb(d.hd_size)+"</a>';
-  if (d.play) h+='<a class="dl alt" href="'+esc(d.play)+'" target="_blank" rel="noopener">Unduh video (tanpa watermark)"+mb(d.size)+"</a>';
-  if (d.music) h+='<a class="dl alt" href="'+esc(d.music)+'" target="_blank" rel="noopener">Unduh MP3"+mb(d.music_info&&d.music_info.size)+"</a>';
-  if (Array.isArray(d.images)&&d.images.length) d.images.forEach((im,i)=>{ h+='<a class="dl alt" href="'+esc(im)+'" target="_blank" rel="noopener">Unduh foto '+(i+1)+"</a>"; });
+  if (mode==="video" && d.hdplay) h+='<a class="dl" href="'+esc(d.hdplay)+'" target="_blank" rel="noopener">Unduh video HD (tanpa watermark)"+mb(d.hd_size)+"</a>';
+  if (mode==="video" && d.play) h+='<a class="dl alt" href="'+esc(d.play)+'" target="_blank" rel="noopener">Unduh video (tanpa watermark)"+mb(d.size)+"</a>';
+  if (mode==="mp3" && d.music) h+='<a class="dl alt" href="'+esc(d.music)+'" target="_blank" rel="noopener">Unduh MP3"+mb(d.music_info&&d.music_info.size)+"</a>';
+  if (mode==="video" && Array.isArray(d.images)&&d.images.length) d.images.forEach((im,i)=>{ h+='<a class="dl alt" href="'+esc(im)+'" target="_blank" rel="noopener">Unduh foto '+(i+1)+"</a>"; });
   show(h); status("Ketemu. Ketuk tombolnya, videonya kebuka — simpan dari situ kalau nggak otomatis keunduh.");
 }
 
