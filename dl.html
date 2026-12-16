@@ -68,6 +68,7 @@ $("paste").onclick = async () => { try { $("url").value = await navigator.clipbo
 $("url").addEventListener("keydown", e => { if (e.key==="Enter") $("go").click(); });
 
 function show(html){ const r=$("result"); r.innerHTML=html; r.style.display="block"; }
+const mb = n => n ? " · " + (n/1048576).toFixed(1).replace(".",",") + " MB" : "";
 const esc = s => String(s||"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 async function tiktok(url){
@@ -80,9 +81,9 @@ async function tiktok(url){
   if (d.cover) h+='<img src="'+esc(d.cover)+'" alt="">';
   h+="<h3>"+esc(d.title||"Video TikTok")+"</h3>";
   h+='<p class="meta">@'+esc(d.author&&d.author.unique_id||"")+(d.duration?" · "+d.duration+" detik":"")+"</p>";
-  if (d.hdplay) h+='<a class="dl" href="'+esc(d.hdplay)+'" target="_blank" rel="noopener">Unduh video HD (tanpa watermark)</a>';
-  if (d.play) h+='<a class="dl alt" href="'+esc(d.play)+'" target="_blank" rel="noopener">Unduh video (tanpa watermark)</a>';
-  if (d.music) h+='<a class="dl alt" href="'+esc(d.music)+'" target="_blank" rel="noopener">Unduh MP3</a>';
+  if (d.hdplay) h+='<a class="dl" href="'+esc(d.hdplay)+'" target="_blank" rel="noopener">Unduh video HD (tanpa watermark)"+mb(d.hd_size)+"</a>';
+  if (d.play) h+='<a class="dl alt" href="'+esc(d.play)+'" target="_blank" rel="noopener">Unduh video (tanpa watermark)"+mb(d.size)+"</a>';
+  if (d.music) h+='<a class="dl alt" href="'+esc(d.music)+'" target="_blank" rel="noopener">Unduh MP3"+mb(d.music_info&&d.music_info.size)+"</a>';
   if (Array.isArray(d.images)&&d.images.length) d.images.forEach((im,i)=>{ h+='<a class="dl alt" href="'+esc(im)+'" target="_blank" rel="noopener">Unduh foto '+(i+1)+"</a>"; });
   show(h); status("Ketemu. Ketuk tombolnya, videonya kebuka — simpan dari situ kalau nggak otomatis keunduh.");
 }
@@ -100,7 +101,7 @@ async function twitter(url){
   media.forEach((v,i)=>{
     if (v.thumbnail_url) h+='<img src="'+esc(v.thumbnail_url)+'" alt="">';
     const fmts=(v.formats||[]).filter(f=>f.url).sort((a,b)=>(b.bitrate||0)-(a.bitrate||0));
-    if (fmts.length) fmts.slice(0,3).forEach((f,k)=>{ h+='<a class="dl'+(k?" alt":"")+'" href="'+esc(f.url)+'" target="_blank" rel="noopener">Unduh video '+(media.length>1?(i+1)+" ":"")+(f.bitrate?Math.round(f.bitrate/1000)+" kbps":"")+"</a>"; });
+    if (fmts.length) fmts.slice(0,3).forEach((f,k)=>{ h+='<a class="dl'+(k?" alt":"")+'" href="'+esc(f.url)+'" target="_blank" rel="noopener">Unduh video '+(media.length>1?(i+1)+" ":"")+(f.width?f.width+"×"+f.height+" ":"")+(f.bitrate?Math.round(f.bitrate/1000)+" kbps":"")+mb(f.size)+"</a>"; });
     else if (v.url) h+='<a class="dl" href="'+esc(v.url)+'" target="_blank" rel="noopener">Unduh video</a>';
   });
   show(h); status("Ketemu. Ketuk tombolnya buat simpan.");
