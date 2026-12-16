@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>strch dl — unduh video</title>
+<meta name="description" content="Tempel link video, unduh langsung. TikTok tanpa watermark, X, dan lainnya.">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root { --bg:#070a0e; --card:#10161e; --line:#1d2733; --txt:#e8f0f7; --mut:#8b98a5; --grn:#25d366; }
+  body { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--txt); min-height:100vh; }
+  .glow { position:fixed; inset:0; pointer-events:none; background:radial-gradient(600px 400px at 15% -5%, rgba(37,211,102,.16), transparent 60%),radial-gradient(700px 500px at 110% 110%, rgba(18,140,126,.14), transparent 60%); }
+  .wrap { position:relative; max-width:640px; margin:0 auto; padding:48px 20px 40px; }
+  a.back { color:var(--mut); text-decoration:none; font-size:14px; }
+  h1 { font-size:clamp(40px,10vw,60px); letter-spacing:-2px; margin:16px 0 8px; }
+  h1 span { color:var(--grn); }
+  .sub { color:var(--mut); font-size:16px; line-height:1.55; }
+  .box { margin-top:28px; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:20px; }
+  input { width:100%; background:#0b1118; border:1px solid var(--line); border-radius:14px; color:var(--txt); font-size:16px; padding:15px 16px; outline:none; }
+  input:focus { border-color:rgba(37,211,102,.6); }
+  .row { display:flex; gap:10px; margin-top:12px; }
+  button { font:inherit; cursor:pointer; border-radius:14px; padding:14px 18px; font-weight:700; border:1px solid var(--line); background:#16202b; color:var(--txt); }
+  button.main { flex:1; background:var(--grn); border-color:var(--grn); color:#04150a; font-size:16px; }
+  button:disabled { opacity:.55; }
+  #status { margin-top:16px; color:var(--mut); font-size:14.5px; line-height:1.55; white-space:pre-line; }
+  #status.err { color:#ff9c9c; }
+  .result { margin-top:18px; display:none; }
+  .result img { width:100%; border-radius:16px; border:1px solid var(--line); }
+  .result h3 { font-size:16px; margin:14px 0 4px; line-height:1.45; }
+  .result .meta { color:var(--mut); font-size:13.5px; }
+  .dl { display:block; text-align:center; text-decoration:none; margin-top:12px; padding:15px; border-radius:14px; font-weight:700; background:var(--grn); color:#04150a; }
+  .dl.alt { background:#16202b; color:var(--txt); border:1px solid var(--line); }
+  .chips { margin-top:22px; display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { font-size:13px; color:var(--mut); border:1px solid var(--line); padding:6px 12px; border-radius:999px; }
+  .chip b { color:#7be495; }
+  footer { margin-top:40px; padding-top:18px; border-top:1px solid var(--line); color:#55636f; font-size:13px; }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<div class="wrap">
+  <a class="back" href="/">← strch.loc.cc</a>
+  <h1>unduh<span>.</span></h1>
+  <p class="sub">Tempel link video, tekan unduh. Beres.</p>
+
+  <div class="box">
+    <input id="url" type="url" inputmode="url" placeholder="Tempel link TikTok / X / Instagram / YouTube…" autocomplete="off">
+    <div class="row">
+      <button id="paste">Tempel</button>
+      <button class="main" id="go">Unduh</button>
+    </div>
+    <p id="status"></p>
+    <div class="result" id="result"></div>
+  </div>
+
+  <div class="chips">
+    <span class="chip"><b>TikTok</b> tanpa watermark + MP3</span>
+    <span class="chip"><b>X / Twitter</b> video</span>
+    <span class="chip">Instagram / FB / YouTube: coba dulu, sering kena login wall</span>
+  </div>
+
+  <footer>strch.loc.cc/dl — kalau link-nya bandel, kirim ke bot WA pakai perintah .dl</footer>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const status = (t, err) => { const s=$("status"); s.textContent=t; s.className=err?"err":""; };
+$("paste").onclick = async () => { try { $("url").value = await navigator.clipboard.readText(); } catch(e){ status("Browser nggak ngasih izin tempel otomatis, tempel manual aja ya.", true); } };
+$("url").addEventListener("keydown", e => { if (e.key==="Enter") $("go").click(); });
+
+function show(html){ const r=$("result"); r.innerHTML=html; r.style.display="block"; }
+const esc = s => String(s||"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function tiktok(url){
+  status("Ngambil dari TikTok…");
+  const r = await fetch("https://www.tikwm.com/api/?hd=1&url="+encodeURIComponent(url));
+  const j = await r.json();
+  if (j.code!==0 || !j.data) throw new Error(j.msg||"Video nggak ketemu. Link-nya bener nggak?");
+  const d=j.data;
+  let h="";
+  if (d.cover) h+='<img src="'+esc(d.cover)+'" alt="">';
+  h+="<h3>"+esc(d.title||"Video TikTok")+"</h3>";
+  h+='<p class="meta">@'+esc(d.author&&d.author.unique_id||"")+(d.duration?" · "+d.duration+" detik":"")+"</p>";
+  if (d.hdplay) h+='<a class="dl" href="'+esc(d.hdplay)+'" target="_blank" rel="noopener">Unduh video HD (tanpa watermark)</a>';
+  if (d.play) h+='<a class="dl alt" href="'+esc(d.play)+'" target="_blank" rel="noopener">Unduh video (tanpa watermark)</a>';
+  if (d.music) h+='<a class="dl alt" href="'+esc(d.music)+'" target="_blank" rel="noopener">Unduh MP3</a>';
+  if (Array.isArray(d.images)&&d.images.length) d.images.forEach((im,i)=>{ h+='<a class="dl alt" href="'+esc(im)+'" target="_blank" rel="noopener">Unduh foto '+(i+1)+"</a>"; });
+  show(h); status("Ketemu. Ketuk tombolnya, videonya kebuka — simpan dari situ kalau nggak otomatis keunduh.");
+}
+
+async function twitter(url){
+  const m = url.match(/status\/(\d+)/);
+  if (!m) throw new Error("Link X-nya nggak kebaca. Pakai link postingan yang ada videonya ya.");
+  status("Ngambil dari X…");
+  const r = await fetch("https://api.fxtwitter.com/status/"+m[1]);
+  const j = await r.json();
+  const media = j.tweet && j.tweet.media && (j.tweet.media.videos||[]);
+  if (!media.length) throw new Error("Postingan itu nggak ada videonya, atau videonya nggak bisa diambil.");
+  let h="<h3>"+esc(j.tweet.text||"Video X")+"</h3>";
+  h+='<p class="meta">@'+esc(j.tweet.author&&j.tweet.author.screen_name||"")+"</p>";
+  media.forEach((v,i)=>{
+    if (v.thumbnail_url) h+='<img src="'+esc(v.thumbnail_url)+'" alt="">';
+    const fmts=(v.formats||[]).filter(f=>f.url).sort((a,b)=>(b.bitrate||0)-(a.bitrate||0));
+    if (fmts.length) fmts.slice(0,3).forEach((f,k)=>{ h+='<a class="dl'+(k?" alt":"")+'" href="'+esc(f.url)+'" target="_blank" rel="noopener">Unduh video '+(media.length>1?(i+1)+" ":"")+(f.bitrate?Math.round(f.bitrate/1000)+" kbps":"")+"</a>"; });
+    else if (v.url) h+='<a class="dl" href="'+esc(v.url)+'" target="_blank" rel="noopener">Unduh video</a>';
+  });
+  show(h); status("Ketemu. Ketuk tombolnya buat simpan.");
+}
+
+$("go").onclick = async () => {
+  const url = $("url").value.trim();
+  $("result").style.display="none";
+  if (!url) return status("Link-nya mana? Tempel dulu di atas.", true);
+  const btn=$("go"); btn.disabled=true; btn.textContent="Sebentar…";
+  try {
+    if (/tiktok\.com|vt\.tiktok|vm\.tiktok/i.test(url)) await tiktok(url);
+    else if (/(twitter\.com|x\.com)\//i.test(url)) await twitter(url);
+    else if (/instagram\.com|facebook\.com|fb\.watch|youtube\.com|youtu\.be/i.test(url))
+      status("Platform itu sering kena login wall dari halaman web, jadi di sini belum bisa langsung.\nKirim link-nya ke bot WA pakai perintah .dl — di sana lebih sering tembus.", true);
+    else status("Link itu belum kukenal platform-nya. Yang bisa langsung: TikTok sama X.", true);
+  } catch(e){ status("Gagal: "+(e.message||e)+"\nCoba lagi, atau kirim ke bot WA pakai .dl", true); }
+  btn.disabled=false; btn.textContent="Unduh";
+};
+</script>
+</body>
+</html>
