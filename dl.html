@@ -114,6 +114,29 @@ async function twitter(url){
   show(h); status("Ketemu. Ketuk tombolnya buat simpan.");
 }
 
+
+async function generic(url){
+  status("Nyoba ambil dari platform itu…");
+  const instances = ["https://cobalt-api.hyper.lol/","https://api.cobalt.best/","https://api.cobalt.tools/"];
+  for (const base of instances) {
+    try {
+      const r = await fetch(base, { method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json"},
+        body: JSON.stringify({ url, downloadMode: mode==="mp3" ? "audio" : "auto", audioFormat:"mp3" }) });
+      const j = await r.json().catch(()=>null);
+      if (!j) continue;
+      if (j.status==="tunnel" || j.status==="redirect") {
+        show('<a class="dl" href="'+esc(j.url)+'" target="_blank" rel="noopener">Unduh '+(mode==="mp3"?"MP3":"video")+'</a>');
+        status("Ketemu. Ketuk tombolnya buat simpan."); return;
+      }
+      if (j.status==="picker" && Array.isArray(j.picker)) {
+        let h=""; j.picker.forEach((it,i)=>{ if(it.thumb) h+='<img src="'+esc(it.thumb)+'" alt="">'; h+='<a class="dl'+(i?" alt":"")+'" href="'+esc(it.url)+'" target="_blank" rel="noopener">Unduh '+(it.type||"file")+" "+(i+1)+"</a>"; });
+        show(h); status("Ketemu. Pilih yang mau disimpan."); return;
+      }
+    } catch(e) {}
+  }
+  throw new Error("Platform itu lagi nggak tembus dari web (login wall / API publiknya mati). Kirim link-nya ke bot WA pakai .dl, di sana lebih sering bisa.");
+}
+
 $("go").onclick = async () => {
   const url = $("url").value.trim();
   $("result").style.display="none";
@@ -122,9 +145,7 @@ $("go").onclick = async () => {
   try {
     if (/tiktok\.com|vt\.tiktok|vm\.tiktok/i.test(url)) await tiktok(url);
     else if (/(twitter\.com|x\.com)\//i.test(url)) await twitter(url);
-    else if (/instagram\.com|facebook\.com|fb\.watch|youtube\.com|youtu\.be/i.test(url))
-      status("Platform itu sering kena login wall dari halaman web, jadi di sini belum bisa langsung.\nKirim link-nya ke bot WA pakai perintah .dl — di sana lebih sering tembus.", true);
-    else status("Link itu belum kukenal platform-nya. Yang bisa langsung: TikTok sama X.", true);
+    else await generic(url);
   } catch(e){ status("Gagal: "+(e.message||e)+"\nCoba lagi, atau kirim ke bot WA pakai .dl", true); }
   btn.disabled=false; btn.textContent="Unduh";
 };
