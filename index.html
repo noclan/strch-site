@@ -4,40 +4,93 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>strch — bot stiker WA</title>
+<meta name="description" content="Bot stiker WhatsApp: kirim gambar, jadi stiker.">
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family: system-ui, -apple-system, sans-serif; background:#0b0f14; color:#e6edf3; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
-  .card { max-width:520px; width:100%; background:#12181f; border:1px solid #1f2933; border-radius:20px; padding:36px 32px; box-shadow:0 20px 60px rgba(0,0,0,.5); }
-  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; background:#2ecc71; margin-right:8px; box-shadow:0 0 12px #2ecc71; }
-  h1 { font-size:44px; letter-spacing:-1px; }
-  h1 span { color:#2ecc71; }
-  .sub { color:#8b98a5; margin:6px 0 24px; font-size:15px; }
-  .status { font-size:14px; color:#a7f3c9; margin-bottom:24px; }
-  h2 { font-size:13px; text-transform:uppercase; letter-spacing:2px; color:#8b98a5; margin-bottom:12px; }
-  ul { list-style:none; }
-  li { padding:9px 0; border-bottom:1px solid #1a222b; font-size:15px; display:flex; justify-content:space-between; gap:16px; }
-  li:last-child { border-bottom:none; }
-  code { color:#2ecc71; font-family:ui-monospace, monospace; }
-  li span { color:#8b98a5; text-align:right; }
-  footer { margin-top:28px; font-size:13px; color:#5b6b7a; }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root { --bg:#070a0e; --card:#10161e; --line:#1d2733; --txt:#e8f0f7; --mut:#8b98a5; --grn:#25d366; --grn2:#128c7e; }
+  body { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--txt); min-height:100vh; overflow-x:hidden; }
+  .glow { position:fixed; inset:0; pointer-events:none; background:
+    radial-gradient(600px 400px at 15% -5%, rgba(37,211,102,.16), transparent 60%),
+    radial-gradient(700px 500px at 110% 110%, rgba(18,140,126,.14), transparent 60%); }
+  .wrap { position:relative; max-width:640px; margin:0 auto; padding:56px 20px 40px; }
+  .badge { display:inline-flex; align-items:center; gap:8px; background:rgba(37,211,102,.1); border:1px solid rgba(37,211,102,.35); color:#7be495; padding:6px 14px; border-radius:999px; font-size:13px; font-weight:600; }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--grn); animation:pulse 1.6s infinite; }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(37,211,102,.5)} 70%{box-shadow:0 0 0 9px rgba(37,211,102,0)} 100%{box-shadow:0 0 0 0 rgba(37,211,102,0)} }
+  h1 { font-size:clamp(56px,14vw,88px); letter-spacing:-3px; line-height:1; margin:22px 0 10px; }
+  h1 span { color:var(--grn); }
+  .sub { color:var(--mut); font-size:17px; line-height:1.55; max-width:46ch; }
+  .chat { margin:34px 0 8px; background:var(--card); border:1px solid var(--line); border-radius:22px; padding:20px; }
+  .chat h2, .menu h2 { font-size:12px; text-transform:uppercase; letter-spacing:2.5px; color:var(--mut); margin-bottom:16px; }
+  .msg { max-width:82%; padding:10px 14px; border-radius:16px; font-size:15px; line-height:1.45; margin-bottom:10px; opacity:0; transform:translateY(8px); animation:in .5s forwards; }
+  .msg.me { background:#005c4b; margin-left:auto; border-bottom-right-radius:4px; }
+  .msg.bot { background:#1f2c34; border-bottom-left-radius:4px; }
+  .msg code { color:#7be495; font-family:ui-monospace,monospace; }
+  .sticker { font-size:64px; line-height:1.1; text-align:center; padding:6px 0 2px; }
+  @keyframes in { to { opacity:1; transform:none; } }
+  .menu { margin-top:34px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:480px){ .grid{grid-template-columns:1fr;} }
+  .cmd { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; cursor:pointer; transition:.18s; text-align:left; color:var(--txt); font:inherit; width:100%; }
+  .cmd:hover, .cmd:active { border-color:rgba(37,211,102,.55); transform:translateY(-2px); }
+  .cmd code { color:var(--grn); font-family:ui-monospace,monospace; font-size:16px; font-weight:700; }
+  .cmd p { color:var(--mut); font-size:13.5px; margin-top:5px; line-height:1.45; }
+  .hint { color:var(--mut); font-size:13px; margin-top:14px; text-align:center; }
+  footer { margin-top:44px; padding-top:20px; border-top:1px solid var(--line); color:#55636f; font-size:13px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .toast { position:fixed; left:50%; bottom:26px; transform:translate(-50%,80px); background:var(--grn); color:#04150a; font-weight:700; padding:12px 22px; border-radius:999px; font-size:14px; transition:.3s; z-index:9; }
+  .toast.show { transform:translate(-50%,0); }
 </style>
 </head>
 <body>
-  <div class="card">
-    <h1>strch<span>.</span></h1>
-    <p class="sub">Bot stiker WhatsApp — kirim gambar, jadi stiker.</p>
-    <p class="status"><span class="dot"></span>Bot online 24 jam</p>
-    <h2>Perintah</h2>
-    <ul>
-      <li><code>.steal</code><span>gambar/video jadi stiker</span></li>
-      <li><code>.stext</code><span>teks jadi stiker</span></li>
-      <li><code>.quote</code><span>quote jadi stiker</span></li>
-      <li><code>.toimg</code><span>stiker jadi gambar</span></li>
-      <li><code>.unzip</code><span>zip stiker, dibuka satu-satu</span></li>
-      <li><code>.dl</code><span>unduh video TikTok/IG</span></li>
-      <li><code>.menu</code><span>semua perintah</span></li>
-    </ul>
-    <footer>strch.loc.cc — domain 100 tahun, bot-nya jangan sampai kalah awet.</footer>
+<div class="glow"></div>
+<div class="wrap">
+  <span class="badge"><span class="dot"></span>Bot online 24 jam</span>
+  <h1>strch<span>.</span></h1>
+  <p class="sub">Bot stiker WhatsApp. Kirim gambar, video, atau teks — balik jadi stiker. Tanpa ribet, tanpa aplikasi tambahan.</p>
+
+  <div class="chat">
+    <h2>Contohnya gini</h2>
+    <div class="msg me" style="animation-delay:.2s">🖼️ <i>foto kucing</i> + caption <code>.steal</code></div>
+    <div class="msg bot" style="animation-delay:.8s"><div class="sticker">🐱</div></div>
+    <div class="msg bot" style="animation-delay:1.3s">Nih stikernya. Mau lagi? Kirim aja gambar berikutnya.</div>
   </div>
+
+  <div class="menu">
+    <h2>Perintah — ketuk buat salin</h2>
+    <div class="grid" id="grid"></div>
+    <p class="hint">Semua perintah juga bisa pakai awalan <b>!</b> — contoh: !steal</p>
+  </div>
+
+  <footer>
+    <span>strch.loc.cc</span>
+    <span>Domain 100 tahun, bot-nya jangan sampai kalah awet.</span>
+  </footer>
+</div>
+<div class="toast" id="toast">Tersalin!</div>
+<script>
+  const cmds = [
+    [".steal","Gambar / video / GIF jadi stiker"],
+    [".stext","Teks jadi stiker"],
+    [".quote","Quote chat jadi stiker"],
+    [".toimg","Stiker jadi gambar lagi"],
+    [".unzip","Zip stiker dibuka satu-satu"],
+    [".dl","Unduh video TikTok / Instagram"],
+    [".ocr","Baca teks dari gambar"],
+    [".menu","Semua perintah bot"],
+  ];
+  const grid = document.getElementById("grid"), toast = document.getElementById("toast");
+  let t;
+  for (const [c,d] of cmds) {
+    const b = document.createElement("button");
+    b.className = "cmd";
+    b.innerHTML = "<code>"+c+"</code><p>"+d+"</p>";
+    b.onclick = async () => {
+      try { await navigator.clipboard.writeText(c); } catch(e) {}
+      toast.textContent = c + " tersalin!";
+      toast.classList.add("show");
+      clearTimeout(t); t = setTimeout(()=>toast.classList.remove("show"), 1600);
+    };
+    grid.appendChild(b);
+  }
+</script>
 </body>
 </html>
