@@ -180,7 +180,17 @@ $("addbtn").onclick = () => {
 };
 $("link").addEventListener("keydown", e => { if (e.key === "Enter") $("addbtn").click(); });
 
-render();
+// Dari bot Telegram: ?yt=VIDEO_ID&title=... atau ?audio=URL
+const params = new URLSearchParams(location.search);
+if (params.get("yt")) {
+  playlist.unshift({ title: params.get("title") || "Dari bot Telegram", artist: "YouTube", type: "yt", id: params.get("yt") });
+  play(0);
+} else if (params.get("audio")) {
+  playlist.unshift({ title: params.get("title") || "Audio", artist: "Link audio", type: "audio", url: params.get("audio") });
+  play(0);
+} else {
+  render();
+}
 </script>
 </body>
 </html>
