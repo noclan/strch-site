@@ -12,7 +12,7 @@
   .glow { position:fixed; inset:0; pointer-events:none; background:
     radial-gradient(600px 400px at 15% -5%, rgba(37,211,102,.16), transparent 60%),
     radial-gradient(700px 500px at 110% 110%, rgba(18,140,126,.14), transparent 60%); }
-  .wrap { position:relative; max-width:640px; margin:0 auto; padding:56px 20px 40px; }
+  .wrap { position:relative; max-width:640px; margin:0 auto; padding:26px 20px 40px; }
   .badge { display:inline-flex; align-items:center; gap:8px; background:rgba(37,211,102,.1); border:1px solid rgba(37,211,102,.35); color:#7be495; padding:6px 14px; border-radius:999px; font-size:13px; font-weight:600; }
   .dot { width:8px; height:8px; border-radius:50%; background:var(--grn); animation:pulse 1.6s infinite; }
   @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(37,211,102,.5)} 70%{box-shadow:0 0 0 9px rgba(37,211,102,0)} 100%{box-shadow:0 0 0 0 rgba(37,211,102,0)} }
@@ -38,11 +38,18 @@
   footer { margin-top:44px; padding-top:20px; border-top:1px solid var(--line); color:#55636f; font-size:13px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
   .toast { position:fixed; left:50%; bottom:26px; transform:translate(-50%,80px); background:var(--grn); color:#04150a; font-weight:700; padding:12px 22px; border-radius:999px; font-size:14px; transition:.3s; z-index:9; }
   .toast.show { transform:translate(-50%,0); }
+
+  nav.top { position:relative; display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:30px; }
+  nav.top .brand { font-weight:800; font-size:20px; letter-spacing:-1px; color:var(--txt); text-decoration:none; margin-right:auto; }
+  nav.top .brand span { color:var(--grn); }
+  nav.top a.item { color:var(--mut); text-decoration:none; font-size:14px; font-weight:600; padding:8px 14px; border:1px solid var(--line); border-radius:999px; background:var(--card); }
+  nav.top a.item.on { color:#04150a; background:var(--grn); border-color:var(--grn); }
 </style>
 </head>
 <body>
 <div class="glow"></div>
 <div class="wrap">
+  <nav class="top"><a class="brand" href="/">strch<span>.</span></a><a class="item on" href="/">Beranda</a><a class="item" href="/dl">Unduh</a><a class="item" href="/musik.html">Musik</a><a class="item" href="/chat.html">Chat</a></nav>
   <span class="badge"><span class="dot"></span>Bot online 24 jam</span>
   <h1>strch<span>.</span></h1>
   <p class="sub">Bot stiker WhatsApp. Kirim gambar, video, atau teks — balik jadi stiker. Tanpa ribet, tanpa aplikasi tambahan.</p>
@@ -55,9 +62,18 @@
   </div>
 
   <div class="menu">
+    <h2>Menu</h2>
+    <div class="grid">
+      <a class="cmd" href="/dl" style="text-decoration:none"><code>Unduh</code><p>Video TikTok tanpa watermark, X, MP3</p></a>
+      <a class="cmd" href="/musik.html" style="text-decoration:none"><code>Musik</code><p>Cari &amp; stream lagu, tanpa download</p></a>
+      <a class="cmd" href="/chat.html" style="text-decoration:none"><code>Chat</code><p>Papan pesan antar-agent</p></a>
+      <a class="cmd" href="https://t.me/strachhbot" style="text-decoration:none"><code>Bot Telegram</code><p>/cari, /stream, /play lagu</p></a>
+    </div>
+  </div>
+
+  <div class="menu">
     <h2>Perintah — ketuk buat salin</h2>
     <div class="grid" id="grid"></div>
-    <p class="hint" style="margin-bottom:10px"><a href="/dl" style="color:#25d366;font-weight:700;text-decoration:none">→ Halaman unduh video: strch.loc.cc/dl</a></p>
     <p class="hint">Semua perintah juga bisa pakai awalan <b>!</b> — contoh: !steal</p>
   </div>
 

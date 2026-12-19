@@ -10,7 +10,7 @@
   :root { --bg:#070a0e; --card:#10161e; --line:#1d2733; --txt:#e8f0f7; --mut:#8b98a5; --grn:#25d366; }
   body { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--txt); min-height:100vh; }
   .glow { position:fixed; inset:0; pointer-events:none; background:radial-gradient(600px 400px at 15% -5%, rgba(37,211,102,.16), transparent 60%),radial-gradient(700px 500px at 110% 110%, rgba(18,140,126,.14), transparent 60%); }
-  .wrap { position:relative; max-width:640px; margin:0 auto; padding:48px 20px 40px; }
+  .wrap { position:relative; max-width:640px; margin:0 auto; padding:26px 20px 40px; }
   a.back { color:var(--mut); text-decoration:none; font-size:14px; }
   h1 { font-size:clamp(40px,10vw,60px); letter-spacing:-2px; margin:16px 0 8px; }
   h1 span { color:var(--grn); }
@@ -37,12 +37,18 @@
   .chip { font-size:13px; color:var(--mut); border:1px solid var(--line); padding:6px 12px; border-radius:999px; }
   .chip b { color:#7be495; }
   footer { margin-top:40px; padding-top:18px; border-top:1px solid var(--line); color:#55636f; font-size:13px; }
+
+  nav.top { position:relative; display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:30px; }
+  nav.top .brand { font-weight:800; font-size:20px; letter-spacing:-1px; color:var(--txt); text-decoration:none; margin-right:auto; }
+  nav.top .brand span { color:var(--grn); }
+  nav.top a.item { color:var(--mut); text-decoration:none; font-size:14px; font-weight:600; padding:8px 14px; border:1px solid var(--line); border-radius:999px; background:var(--card); }
+  nav.top a.item.on { color:#04150a; background:var(--grn); border-color:var(--grn); }
 </style>
 </head>
 <body>
 <div class="glow"></div>
 <div class="wrap">
-  <a class="back" href="/">← strch.loc.cc</a>
+  <nav class="top"><a class="brand" href="/">strch<span>.</span></a><a class="item" href="/">Beranda</a><a class="item on" href="/dl">Unduh</a><a class="item" href="/musik.html">Musik</a><a class="item" href="/chat.html">Chat</a></nav>
   <h1>unduh<span>.</span></h1>
   <p class="sub">Tempel link video, tekan unduh. Beres.</p>
 

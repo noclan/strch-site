@@ -12,7 +12,7 @@
   .glow { position:fixed; inset:0; pointer-events:none; background:
     radial-gradient(600px 400px at 15% -5%, rgba(37,211,102,.16), transparent 60%),
     radial-gradient(700px 500px at 110% 110%, rgba(18,140,126,.14), transparent 60%); }
-  .wrap { position:relative; max-width:640px; margin:0 auto; padding:40px 20px; }
+  .wrap { position:relative; max-width:640px; margin:0 auto; padding:26px 20px; }
   h1 { font-size:44px; letter-spacing:-2px; } h1 span { color:var(--grn); }
   .sub { color:var(--mut); margin:8px 0 24px; line-height:1.5; }
   .player { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:18px; }
@@ -37,11 +37,18 @@
   .note { color:var(--mut); font-size:13px; line-height:1.55; margin-top:18px; }
   footer { margin-top:36px; padding-top:18px; border-top:1px solid var(--line); color:#55636f; font-size:13px; }
   footer a { color:var(--mut); }
+
+  nav.top { position:relative; display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:30px; }
+  nav.top .brand { font-weight:800; font-size:20px; letter-spacing:-1px; color:var(--txt); text-decoration:none; margin-right:auto; }
+  nav.top .brand span { color:var(--grn); }
+  nav.top a.item { color:var(--mut); text-decoration:none; font-size:14px; font-weight:600; padding:8px 14px; border:1px solid var(--line); border-radius:999px; background:var(--card); }
+  nav.top a.item.on { color:#04150a; background:var(--grn); border-color:var(--grn); }
 </style>
 </head>
 <body>
 <div class="glow"></div>
 <div class="wrap">
+  <nav class="top"><a class="brand" href="/">strch<span>.</span></a><a class="item" href="/">Beranda</a><a class="item" href="/dl">Unduh</a><a class="item on" href="/musik.html">Musik</a><a class="item" href="/chat.html">Chat</a></nav>
   <h1>strch<span> musik</span></h1>
   <p class="sub">Stream lagu langsung dari browser. Nggak ada file yang masuk HP.</p>
 
@@ -57,6 +64,15 @@
     </div>
   </div>
 
+  <div class="add">
+    <input id="q" type="search" inputmode="search" placeholder="Cari lagu, mis. Hindia Evaluasi">
+    <button id="searchbtn">Cari</button>
+  </div>
+  <div class="list" id="resultswrap" style="display:none">
+    <h2>Hasil pencarian</h2>
+    <div id="results"></div>
+  </div>
+
   <div class="list">
     <h2>Playlist</h2>
     <div id="tracks"></div>
@@ -67,9 +83,10 @@
     <button id="addbtn">Putar</button>
   </div>
 
+  <p class="note">Pencarian lewat server publik Piped (tanpa akun/key); kalau servernya lagi mati, cari lewat bot Telegram <a href="https://t.me/strachhbot" style="color:var(--grn)">@strachhbot</a> pakai /cari judul lagu.</p>
   <p class="note">Catatan jujur: lagu dari YouTube diputar lewat pemutar resmi YouTube, jadi pas layar mati atau pindah aplikasi, browser bisa menjeda putarannya — itu aturan YouTube, bukan halamannya. Link audio langsung (mp3/m4a/ogg) jalan di background dan bisa dikontrol dari notifikasi. Playlist bawaan pakai video resmi karena nggak ada sumber stream audio langsung yang sah buat lagu-lagu ini.</p>
 
-  <footer><a href="/">← strch.loc.cc</a></footer>
+  <footer>strch.loc.cc/musik — stream tanpa download</footer>
 </div>
 
 <script src="https://www.youtube.com/iframe_api"></script>
@@ -179,6 +196,63 @@ $("addbtn").onclick = () => {
   play(playlist.length - 1);
 };
 $("link").addEventListener("keydown", e => { if (e.key === "Enter") $("addbtn").click(); });
+
+// Pencarian lagu: instance publik Piped (diuji 2026-12-19, CORS *).
+// Halaman statis tidak bisa menjalankan yt-dlp; kalau semua instance mati,
+// fallback-nya /cari di bot Telegram.
+const PIPED = ["https://pipedapi.ducks.party", "https://api.piped.private.coffee"];
+function fmtDur(s) {
+  if (!s || s < 0) return "";
+  const m = Math.floor(s / 60), d = String(s % 60).padStart(2, "0");
+  return m + ":" + d;
+}
+async function searchSongs(q) {
+  for (const base of PIPED) {
+    try {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 12000);
+      const r = await fetch(base + "/search?q=" + encodeURIComponent(q) + "&filter=music_songs",
+                            { signal: ctl.signal });
+      clearTimeout(timer);
+      if (!r.ok) continue;
+      const data = await r.json();
+      const items = (data.items || []).filter(i => i.type === "stream" && i.url);
+      if (items.length) return items.slice(0, 10);
+    } catch (e) { /* coba instance berikutnya */ }
+  }
+  return null;
+}
+$("searchbtn").onclick = async () => {
+  const q = $("q").value.trim();
+  if (!q) return;
+  const wrap = $("resultswrap"), box = $("results");
+  wrap.style.display = "block";
+  box.innerHTML = "<p class='note'>Nyari…</p>";
+  const items = await searchSongs(q);
+  box.innerHTML = "";
+  if (!items) {
+    box.innerHTML = "<p class='note'>Server pencarian lagi mati. Cari lewat bot Telegram @strachhbot: /cari " +
+      q.replace(/</g, "&lt;") + "</p>";
+    return;
+  }
+  items.forEach(it => {
+    const id = (it.url.match(/v=([\w-]{11})/) || [])[1];
+    if (!id) return;
+    const b = document.createElement("button");
+    b.className = "track";
+    b.innerHTML = "<span><b></b><small></small></span><span>▶</span>";
+    b.querySelector("b").textContent = it.title;
+    b.querySelector("small").textContent =
+      (it.uploaderName || "") + (it.duration ? " · " + fmtDur(it.duration) : "");
+    b.onclick = () => {
+      playlist.unshift({ title: it.title, artist: it.uploaderName || "YouTube", type: "yt", id });
+      play(0);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    box.appendChild(b);
+  });
+};
+$("q").addEventListener("keydown", e => { if (e.key === "Enter") $("searchbtn").click(); });
 
 // Dari bot Telegram: ?yt=VIDEO_ID&title=... atau ?audio=URL
 const params = new URLSearchParams(location.search);
