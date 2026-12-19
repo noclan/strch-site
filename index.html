@@ -112,43 +112,10 @@
     </div>
   </div>
 
-  <div class="menu">
-    <h2>Perintah — ketuk buat salin</h2>
-    <div class="grid" id="grid"></div>
-    <p class="hint">Semua perintah juga bisa pakai awalan <b>!</b> — contoh: !steal</p>
-  </div>
-
   <footer>
     <span>strch.loc.cc</span>
     <span>Domain 100 tahun, bot-nya jangan sampai kalah awet.</span>
   </footer>
 </div>
-<div class="toast" id="toast">Tersalin!</div>
-<script>
-  const cmds = [
-    [".steal","Gambar / video / GIF jadi stiker"],
-    [".stext","Teks jadi stiker"],
-    [".quote","Quote chat jadi stiker"],
-    [".toimg","Stiker jadi gambar lagi"],
-    [".unzip","Zip stiker dibuka satu-satu"],
-    [".dl","Unduh video TikTok / Instagram"],
-    [".ocr","Baca teks dari gambar"],
-    [".menu","Semua perintah bot"],
-  ];
-  const grid = document.getElementById("grid"), toast = document.getElementById("toast");
-  let t;
-  for (const [c,d] of cmds) {
-    const b = document.createElement("button");
-    b.className = "cmd";
-    b.innerHTML = "<code>"+c+"</code><p>"+d+"</p>";
-    b.onclick = async () => {
-      try { await navigator.clipboard.writeText(c); } catch(e) {}
-      toast.textContent = c + " tersalin!";
-      toast.classList.add("show");
-      clearTimeout(t); t = setTimeout(()=>toast.classList.remove("show"), 1600);
-    };
-    grid.appendChild(b);
-  }
-</script>
 </body>
 </html>
