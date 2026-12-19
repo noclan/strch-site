@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>strch font — ubah teks jadi font bervariasi</title>
+<meta name="description" content="Ketik teks, ubah jadi gaya font Unicode bervariasi, salin sekali ketuk.">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root { --bg:#070a0e; --card:#10161e; --line:#1d2733; --txt:#e8f0f7; --mut:#8b98a5; --grn:#25d366; }
+  body { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--txt); min-height:100vh; }
+  .glow { position:fixed; inset:0; pointer-events:none; background:
+    radial-gradient(600px 400px at 15% -5%, rgba(37,211,102,.16), transparent 60%),
+    radial-gradient(700px 500px at 110% 110%, rgba(18,140,126,.14), transparent 60%); }
+  .wrap { position:relative; max-width:640px; margin:0 auto; padding:26px 20px 40px; }
+  nav.top { position:relative; display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:30px; }
+  nav.top .brand { font-weight:800; font-size:20px; letter-spacing:-1px; color:var(--txt); text-decoration:none; margin-right:auto; }
+  nav.top .brand span { color:var(--grn); }
+  nav.top a.item { color:var(--mut); text-decoration:none; font-size:14px; font-weight:600; padding:8px 14px; border:1px solid var(--line); border-radius:999px; background:var(--card); }
+  nav.top a.item.on { color:#04150a; background:var(--grn); border-color:var(--grn); }
+  h1 { font-size:clamp(40px,10vw,60px); letter-spacing:-2px; margin:0 0 8px; }
+  h1 span { color:var(--grn); }
+  .sub { color:var(--mut); font-size:16px; line-height:1.55; }
+  textarea { width:100%; margin-top:24px; background:var(--card); border:1px solid var(--line); border-radius:16px; color:var(--txt); font:inherit; font-size:17px; padding:15px 16px; outline:none; resize:vertical; min-height:76px; }
+  textarea:focus { border-color:rgba(37,211,102,.6); }
+  .list { margin-top:22px; }
+  .list h2 { font-size:12px; text-transform:uppercase; letter-spacing:2.5px; color:var(--mut); margin-bottom:12px; }
+  .row { display:flex; align-items:center; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 16px; margin-bottom:10px; }
+  .row .txt { flex:1; min-width:0; word-break:break-word; font-size:17px; line-height:1.45; }
+  .row .txt small { display:block; color:var(--mut); font-size:12px; margin-bottom:3px; text-transform:uppercase; letter-spacing:1.5px; }
+  .row button { background:var(--grn); color:#04150a; font-weight:800; border:0; border-radius:12px; padding:11px 16px; font:inherit; cursor:pointer; flex:none; }
+  .note { color:var(--mut); font-size:13px; line-height:1.55; margin-top:18px; }
+  footer { margin-top:36px; padding-top:18px; border-top:1px solid var(--line); color:#55636f; font-size:13px; }
+  .toast { position:fixed; left:50%; bottom:26px; transform:translate(-50%,80px); background:var(--grn); color:#04150a; font-weight:700; padding:12px 22px; border-radius:999px; font-size:14px; transition:.3s; z-index:9; }
+  .toast.show { transform:translate(-50%,0); }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<div class="wrap">
+  <nav class="top"><a class="brand" href="/">strch<span>.</span></a><a class="item" href="/">Beranda</a><a class="item" href="/dl">Unduh</a><a class="item" href="/musik.html">Musik</a><a class="item on" href="/font.html">Font</a><a class="item" href="/chat.html">Chat</a></nav>
+  <h1>font<span>.</span></h1>
+  <p class="sub">Ketik teks, pilih gaya font-nya, ketuk salin. Bisa ditempel di WA, TikTok, bio, di mana aja.</p>
+
+  <textarea id="in" placeholder="Ketik teks di sini…">halo dunia</textarea>
+
+  <div class="list">
+    <h2>Gaya font — ketuk salin</h2>
+    <div id="out"></div>
+  </div>
+
+  <p class="note">Ini karakter Unicode, bukan file font — jadi nempel di aplikasi apa pun tanpa install. Sebagian gaya cuma mendukung huruf A-Z, a-z, dan angka; karakter lain dibiarkan apa adanya.</p>
+
+  <footer>strch.loc.cc/font — ubah teks jadi font bervariasi</footer>
+</div>
+<div class="toast" id="toast">Tersalin!</div>
+<script>
+const $ = id => document.getElementById(id);
+
+// Pemetaan rentang Unicode: [A-Z mulai, a-z mulai, 0-9 mulai] + pengecualian
+function ranged(upper, lower, digit, exc) {
+  return ch => {
+    if (exc && exc[ch]) return exc[ch];
+    const c = ch.codePointAt(0);
+    if (c >= 65 && c <= 90 && upper) return String.fromCodePoint(upper + c - 65);
+    if (c >= 97 && c <= 122 && lower) return String.fromCodePoint(lower + c - 97);
+    if (c >= 48 && c <= 57 && digit) return String.fromCodePoint(digit + c - 48);
+    return ch;
+  };
+}
+const smallCapsMap = {a:"ᴀ",b:"ʙ",c:"ᴄ",d:"ᴅ",e:"ᴇ",f:"ꜰ",g:"ɢ",h:"ʜ",i:"ɪ",j:"ᴊ",k:"ᴋ",l:"ʟ",m:"ᴍ",n:"ɴ",o:"ᴏ",p:"ᴘ",q:"ǫ",r:"ʀ",s:"ꜱ",t:"ᴛ",u:"ᴜ",v:"ᴠ",w:"ᴡ",x:"x",y:"ʏ",z:"ᴢ"};
+const upsideMap = {a:"ɐ",b:"q",c:"ɔ",d:"p",e:"ǝ",f:"ɟ",g:"ƃ",h:"ɥ",i:"ᴉ",j:"ɾ",k:"ʞ",l:"l",m:"ɯ",n:"u",o:"o",p:"d",q:"b",r:"ɹ",s:"s",t:"ʇ",u:"n",v:"ʌ",w:"ʍ",x:"x",y:"ʎ",z:"z","?":"¿","!":"¡",".":"˙",",":"'"};
+const circled = ch => {
+  const c = ch.codePointAt(0);
+  if (c >= 65 && c <= 90) return String.fromCodePoint(0x24B6 + c - 65);
+  if (c >= 97 && c <= 122) return String.fromCodePoint(0x24D0 + c - 97);
+  if (c === 48) return "⓪";
+  if (c >= 49 && c <= 57) return String.fromCodePoint(0x2460 + c - 49);
+  return ch;
+};
+const squared = ch => {
+  const c = ch.toUpperCase().codePointAt(0);
+  if (c >= 65 && c <= 90) return String.fromCodePoint(0x1F130 + c - 65);
+  return ch;
+};
+const combine = mark => ch => ch === " " || ch === "\n" ? ch : ch + mark;
+
+const styles = [
+  ["Bold", ranged(0x1D400, 0x1D41A, 0x1D7CE)],
+  ["Italic", ranged(0x1D434, 0x1D44E, 0, {h:"ℎ"})],
+  ["Bold Italic", ranged(0x1D468, 0x1D482, 0)],
+  ["Script", ranged(0x1D49C, 0x1D4B6, 0, {B:"ℬ",E:"ℰ",F:"ℱ",H:"ℋ",I:"ℐ",L:"ℒ",M:"ℳ",R:"ℛ",e:"ℯ",g:"ℊ",o:"ℴ"})],
+  ["Bold Script", ranged(0x1D4D0, 0x1D4EA, 0)],
+  ["Fraktur", ranged(0x1D504, 0x1D51E, 0, {C:"ℭ",H:"ℌ",I:"ℑ",R:"ℜ",Z:"ℨ"})],
+  ["Bold Fraktur", ranged(0x1D56C, 0x1D586, 0)],
+  ["Double-struck", ranged(0x1D538, 0x1D552, 0x1D7D8, {C:"ℂ",H:"ℍ",N:"ℕ",P:"ℙ",Q:"ℚ",R:"ℝ",Z:"ℤ"})],
+  ["Monospace", ranged(0x1D670, 0x1D68A, 0x1D7F6)],
+  ["Sans", ranged(0x1D5A0, 0x1D5BA, 0x1D7E2)],
+  ["Sans Bold", ranged(0x1D5D4, 0x1D5EE, 0x1D7EC)],
+  ["Sans Italic", ranged(0x1D608, 0x1D622, 0)],
+  ["Sans Bold Italic", ranged(0x1D63C, 0x1D656, 0)],
+  ["Fullwidth", ch => { const c = ch.codePointAt(0); return c >= 33 && c <= 126 ? String.fromCodePoint(0xFF01 + c - 33) : (ch === " " ? "　" : ch); }],
+  ["Circled", circled],
+  ["Squared", squared],
+  ["Small Caps", ch => smallCapsMap[ch.toLowerCase()] || ch],
+  ["Upside Down", null], // dibalik urutannya di bawah
+  ["Strikethrough", combine("̶")],
+  ["Underline", combine("̲")],
+  ["Wavy", combine("̰")],
+  ["Spaced", ch => ch === " " ? "  " : ch + " "],
+];
+
+function convert(text, fn) {
+  return [...text].map(fn).join("");
+}
+
+let toastTimer;
+function render() {
+  const text = $("in").value || "halo dunia";
+  const box = $("out");
+  box.innerHTML = "";
+  for (const [name, fn] of styles) {
+    let result;
+    if (name === "Upside Down") {
+      result = [...text].reverse().map(ch => upsideMap[ch.toLowerCase()] || ch).join("");
+    } else {
+      result = convert(text, fn);
+    }
+    const row = document.createElement("div");
+    row.className = "row";
+    const t = document.createElement("div");
+    t.className = "txt";
+    const small = document.createElement("small");
+    small.textContent = name;
+    t.appendChild(small);
+    t.appendChild(document.createTextNode(result));
+    const b = document.createElement("button");
+    b.textContent = "Salin";
+    b.onclick = async () => {
+      try { await navigator.clipboard.writeText(result); } catch (e) {}
+      const toast = $("toast");
+      toast.textContent = name + " tersalin!";
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 1600);
+    };
+    row.appendChild(t);
+    row.appendChild(b);
+    box.appendChild(row);
+  }
+}
+$("in").addEventListener("input", render);
+render();
+</script>
+</body>
+</html>
