@@ -84,6 +84,41 @@ const squared = ch => {
   return ch;
 };
 const combine = mark => ch => ch === " " || ch === "\n" ? ch : ch + mark;
+const mapOf = m => ch => m[ch.toLowerCase()] || ch;
+const negCircled = ch => { const c = ch.toUpperCase().codePointAt(0);
+  return c >= 65 && c <= 90 ? String.fromCodePoint(0x1F150 + c - 65) : ch; };
+const negSquared = ch => { const c = ch.toUpperCase().codePointAt(0);
+  return c >= 65 && c <= 90 ? String.fromCodePoint(0x1F170 + c - 65) : ch; };
+const parenthesized = ch => { const c = ch.toLowerCase().codePointAt(0);
+  if (c >= 97 && c <= 122) return String.fromCodePoint(0x249C + c - 97);
+  if (c >= 49 && c <= 57) return String.fromCodePoint(0x2474 + c - 49);
+  return ch; };
+const regional = ch => { const c = ch.toUpperCase().codePointAt(0);
+  return c >= 65 && c <= 90 ? String.fromCodePoint(0x1F1E6 + c - 65) : ch; };
+const superMap = {a:"ᵃ",b:"ᵇ",c:"ᶜ",d:"ᵈ",e:"ᵉ",f:"ᶠ",g:"ᵍ",h:"ʰ",i:"ⁱ",j:"ʲ",k:"ᵏ",l:"ˡ",m:"ᵐ",n:"ⁿ",o:"ᵒ",p:"ᵖ",q:"۹",r:"ʳ",s:"ˢ",t:"ᵗ",u:"ᵘ",v:"ᵛ",w:"ʷ",x:"ˣ",y:"ʸ",z:"ᶻ",0:"⁰",1:"¹",2:"²",3:"³",4:"⁴",5:"⁵",6:"⁶",7:"⁷",8:"⁸",9:"⁹"};
+const subMap = {a:"ₐ",e:"ₑ",h:"ₕ",i:"ᵢ",j:"ⱼ",k:"ₖ",l:"ₗ",m:"ₘ",n:"ₙ",o:"ₒ",p:"ₚ",r:"ᵣ",s:"ₛ",t:"ₜ",u:"ᵤ",v:"ᵥ",x:"ₓ",0:"₀",1:"₁",2:"₂",3:"₃",4:"₄",5:"₅",6:"₆",7:"₇",8:"₈",9:"₉"};
+const mirrorMap = {a:"ɒ",b:"d",c:"ɔ",d:"b",e:"ɘ",f:"ꟻ",g:"ǫ",h:"ʜ",i:"i",j:"ſ",k:"ʞ",l:"l",m:"m",n:"n",o:"o",p:"q",q:"p",r:"ɿ",s:"ƨ",t:"ƚ",u:"u",v:"v",w:"w",x:"x",y:"y",z:"ƹ"};
+const leetMap = {a:"4",b:"8",e:"3",g:"6",i:"1",l:"1",o:"0",s:"5",t:"7",z:"2"};
+const morseMap = {a:".-",b:"-...",c:"-.-.",d:"-..",e:".",f:"..-.",g:"--.",h:"....",i:"..",j:".---",k:"-.-",l:".-..",m:"--",n:"-.",o:"---",p:".--.",q:"--.-",r:".-.",s:"...",t:"-",u:"..-",v:"...-",w:".--",x:"-..-",y:"-.--",z:"--..",0:"-----",1:".----",2:"..---",3:"...--",4:"....-",5:".....",6:"-....",7:"--...",8:"---..",9:"----."," ":"/"};
+const brailleMap = {a:"⠁",b:"⠃",c:"⠉",d:"⠙",e:"⠑",f:"⠋",g:"⠛",h:"⠓",i:"⠊",j:"⠚",k:"⠅",l:"⠇",m:"⠍",n:"⠝",o:"⠕",p:"⠏",q:"⠟",r:"⠗",s:"⠎",t:"⠞",u:"⠥",v:"⠧",w:"⠺",x:"⠭",y:"⠽",z:"⠵"," ":"⠀"};
+const fullwidthCh = ch => { const c = ch.codePointAt(0);
+  return c >= 33 && c <= 126 ? String.fromCodePoint(0xFF01 + c - 33) : (ch === " " ? "　" : ch); };
+// Gaya utuh (whole-text): dekorasi, pembalikan, zalgo, dsb.
+const whole = {
+  "Vaporwave": t => "【 " + [...t.toLowerCase()].map(fullwidthCh).join(" ") + " 】",
+  "Aesthetic": t => [...t.toLowerCase()].map(ch => smallCapsMap[ch] || ch).join(" "),
+  "Mirrored": t => [...t].reverse().map(ch => mirrorMap[ch.toLowerCase()] || ch).join(""),
+  "Zalgo Ringan": t => [...t].map(ch => ch === " " ? ch : ch + "̴̱").join(""),
+  "Bintang": t => "★彡 " + t + " 彡★",
+  "Bunga": t => "✿ " + t + " ✿",
+  "Kawaii": t => "(◕‿◕) ♡ " + t + " ♡",
+  "Gothic": t => "꧁ " + t + " ꧂",
+  "Cyber": t => "【" + t + "】",
+  "Royal": t => "♛ " + t + " ♛",
+  "Musik": t => "♪ " + t + " ♫",
+  "Hati": t => "♡ " + t + " ♡",
+  "Morse": t => [...t.toLowerCase()].map(ch => morseMap[ch] || ch).join(" "),
+};
 
 const styles = [
   ["Bold", ranged(0x1D400, 0x1D41A, 0x1D7CE)],
@@ -108,6 +143,33 @@ const styles = [
   ["Underline", combine("̲")],
   ["Wavy", combine("̰")],
   ["Spaced", ch => ch === " " ? "  " : ch + " "],
+  ["Bubble Hitam", negCircled],
+  ["Kotak Hitam", negSquared],
+  ["Parenthesized", parenthesized],
+  ["Regional", regional],
+  ["Tiny Superscript", mapOf(superMap)],
+  ["Subscript", mapOf(subMap)],
+  ["Leetspeak", mapOf(leetMap)],
+  ["Braille", mapOf(brailleMap)],
+  ["Bubble Enclosing", combine("⃝")],
+  ["Kotak Enclosing", combine("⃞")],
+  ["Keycap", combine("⃣")],
+  ["Double Underline", combine("̳")],
+  ["Dotted Underline", combine("̣")],
+  ["Slash", combine("̸")],
+  ["Vaporwave", null],
+  ["Aesthetic", null],
+  ["Mirrored", null],
+  ["Zalgo Ringan", null],
+  ["Bintang", null],
+  ["Bunga", null],
+  ["Kawaii", null],
+  ["Gothic", null],
+  ["Cyber", null],
+  ["Royal", null],
+  ["Musik", null],
+  ["Hati", null],
+  ["Morse", null],
 ];
 
 function convert(text, fn) {
@@ -123,6 +185,8 @@ function render() {
     let result;
     if (name === "Upside Down") {
       result = [...text].reverse().map(ch => upsideMap[ch.toLowerCase()] || ch).join("");
+    } else if (whole[name]) {
+      result = whole[name](text);
     } else {
       result = convert(text, fn);
     }

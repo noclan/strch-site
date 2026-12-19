@@ -24,6 +24,8 @@
   .ctrl button { background:#1a232e; color:var(--txt); border:1px solid var(--line); border-radius:999px; padding:12px 22px; font:inherit; font-size:16px; cursor:pointer; }
   .ctrl button.main { background:var(--grn); color:#04150a; font-weight:800; padding:12px 34px; }
   audio { width:100%; margin-top:12px; display:none; }
+  #fallback { display:none; margin-top:14px; background:#1a1408; border:1px solid #4a3a12; border-radius:14px; padding:14px; font-size:14px; line-height:1.5; }
+  #fallback a { display:inline-block; margin-top:10px; background:var(--grn); color:#04150a; font-weight:800; text-decoration:none; border-radius:12px; padding:11px 16px; }
   .list { margin-top:22px; }
   .list h2 { font-size:12px; text-transform:uppercase; letter-spacing:2.5px; color:var(--mut); margin-bottom:12px; }
   .track { display:flex; justify-content:space-between; align-items:center; width:100%; text-align:left;
@@ -62,6 +64,7 @@
       <button id="toggle" class="main">▶ Putar</button>
       <button id="next" aria-label="Berikutnya">⏭</button>
     </div>
+    <div id="fallback"></div>
   </div>
 
   <div class="add">
@@ -96,6 +99,9 @@ const playlist = [
   { title: "Higanbana (Live in Korea 2026)", artist: "SABLE HILLS", type: "yt", id: "KHNW2u4stYU" },
 ];
 let cur = -1, yt = null, ytReady = false, playing = false;
+// Hasil pencarian berikutnya, dicoba otomatis kalau embed video ini ditolak
+// YouTube (video Topic/label sering embed-disabled -> pemutar blank hitam).
+let fallbackQueue = [], fallbackTries = 0, watchdog = null, watchdogExtended = false;
 const $ = id => document.getElementById(id);
 const audio = $("audio");
 
@@ -125,24 +131,78 @@ function setSession(t) {
 
 function onYouTubeIframeAPIReady() {
   yt = new YT.Player("yt", {
-    playerVars: { playsinline: 1, rel: 0 },
+    playerVars: { playsinline: 1, rel: 0, origin: location.origin },
     events: {
       onReady: () => { ytReady = true; if (cur >= 0 && playlist[cur].type === "yt") startYt(); },
       onStateChange: e => {
-        if (e.data === YT.PlayerState.PLAYING) { playing = true; render(); }
+        if (e.data === YT.PlayerState.PLAYING) { clearTimeout(watchdog); playing = true; hideFallback(); render(); }
         if (e.data === YT.PlayerState.PAUSED) { playing = false; render(); }
         if (e.data === YT.PlayerState.ENDED) step(1);
-      }
+      },
+      // 101/150 = embed dimatikan pemilik video, 100 = tidak ditemukan,
+      // 5 = error pemutar HTML5, 2 = parameter salah.
+      onError: e => ytFailed("kode " + e.data)
     }
   });
 }
 
-function startYt() {
-  yt.loadVideoById(playlist[cur].id);
-  yt.playVideo();
+function hideFallback() { $("fallback").style.display = "none"; }
+
+function showFallback(t, reason) {
+  const box = $("fallback");
+  box.innerHTML = "";
+  const p = document.createElement("p");
+  p.textContent = "Video ini nggak bisa diputar di halaman ini (" + reason +
+    ") — biasanya embed-nya dimatikan label/pemiliknya. Buka langsung aja:";
+  const a = document.createElement("a");
+  a.href = "https://music.youtube.com/watch?v=" + t.id;
+  a.target = "_blank"; a.rel = "noopener";
+  a.textContent = "▶ Buka di YouTube Music";
+  box.appendChild(p); box.appendChild(a);
+  box.style.display = "block";
 }
 
-function play(i) {
+function ytFailed(reason) {
+  clearTimeout(watchdog);
+  playing = false;
+  const failed = playlist[cur];
+  // Coba hasil pencarian berikutnya yang mungkin bisa di-embed (maks 4x).
+  while (fallbackQueue.length && fallbackTries < 4) {
+    const nxt = fallbackQueue.shift();
+    if (nxt.id === failed.id) continue;
+    fallbackTries++;
+    playlist.unshift(nxt);
+    play(0, true);
+    return;
+  }
+  showFallback(failed, reason);
+  render();
+}
+
+function startYt() {
+  hideFallback();
+  yt.loadVideoById(playlist[cur].id);
+  yt.playVideo();
+  // Watchdog: embed yang ditolak kadang tidak memicu onError, cuma blank
+  // hitam. Kalau 10 detik belum PLAYING (dan tidak sedang buffering),
+  // anggap gagal dan coba hasil berikutnya / tampilkan fallback.
+  clearTimeout(watchdog);
+  watchdogExtended = false;
+  watchdog = setTimeout(() => {
+    if (cur < 0 || playlist[cur].type !== "yt" || playing) return;
+    let state = -1;
+    try { state = yt.getPlayerState(); } catch (e) {}
+    if (state === YT.PlayerState.BUFFERING && !watchdogExtended) {
+      watchdogExtended = true;
+      watchdog = setTimeout(() => { if (!playing) ytFailed("pemutar tidak merespons"); }, 8000);
+      return;
+    }
+    ytFailed("pemutar tidak merespons");
+  }, 10000);
+}
+
+function play(i, keepQueue) {
+  if (!keepQueue) { fallbackQueue = []; fallbackTries = 0; }
   cur = i;
   const t = playlist[i];
   $("now").textContent = t.title;
@@ -159,7 +219,9 @@ function play(i) {
     audio.src = t.url;
     audio.play();
   }
-  playing = true;
+  // Untuk YouTube, status "Jeda" hanya setelah benar-benar PLAYING;
+  // optimistis di sini bikin tombol bohong pas embed-nya ditolak.
+  playing = t.type !== "yt";
   render();
 }
 
@@ -206,18 +268,38 @@ function fmtDur(s) {
   const m = Math.floor(s / 60), d = String(s % 60).padStart(2, "0");
   return m + ":" + d;
 }
+async function pipedSearch(base, q, filter) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 12000);
+  try {
+    const r = await fetch(base + "/search?q=" + encodeURIComponent(q) + "&filter=" + filter,
+                          { signal: ctl.signal });
+    if (!r.ok) return [];
+    const data = await r.json();
+    return (data.items || []).filter(i => i.type === "stream" && i.url &&
+      (!i.duration || (i.duration >= 30 && i.duration <= 900)));
+  } finally { clearTimeout(timer); }
+}
 async function searchSongs(q) {
   for (const base of PIPED) {
     try {
-      const ctl = new AbortController();
-      const timer = setTimeout(() => ctl.abort(), 12000);
-      const r = await fetch(base + "/search?q=" + encodeURIComponent(q) + "&filter=music_songs",
-                            { signal: ctl.signal });
-      clearTimeout(timer);
-      if (!r.ok) continue;
-      const data = await r.json();
-      const items = (data.items || []).filter(i => i.type === "stream" && i.url);
-      if (items.length) return items.slice(0, 10);
+      // filter=music_songs kebanyakan video "Topic" label yang embed-nya
+      // sering dimatikan (pemutar blank). filter=videos memberi MV/lyric
+      // video yang jauh lebih sering bisa di-embed, jadi digabung dan
+      // video biasa didahulukan.
+      const [videos, songs] = await Promise.all([
+        pipedSearch(base, q, "videos").catch(() => []),
+        pipedSearch(base, q, "music_songs").catch(() => [])
+      ]);
+      const seen = new Set(), merged = [];
+      for (const it of [...videos, ...songs]) {
+        const id = (it.url.match(/v=([\w-]{11})/) || [])[1];
+        if (!id || seen.has(id)) continue;
+        seen.add(id);
+        merged.push(it);
+        if (merged.length >= 10) break;
+      }
+      if (merged.length) return merged;
     } catch (e) { /* coba instance berikutnya */ }
   }
   return null;
@@ -235,18 +317,24 @@ $("searchbtn").onclick = async () => {
       q.replace(/</g, "&lt;") + "</p>";
     return;
   }
-  items.forEach(it => {
+  const entries = items.map(it => {
     const id = (it.url.match(/v=([\w-]{11})/) || [])[1];
-    if (!id) return;
+    return id ? { title: it.title, artist: it.uploaderName || "YouTube",
+                  duration: it.duration, type: "yt", id } : null;
+  }).filter(Boolean);
+  entries.forEach((entry, idx) => {
     const b = document.createElement("button");
     b.className = "track";
     b.innerHTML = "<span><b></b><small></small></span><span>▶</span>";
-    b.querySelector("b").textContent = it.title;
+    b.querySelector("b").textContent = entry.title;
     b.querySelector("small").textContent =
-      (it.uploaderName || "") + (it.duration ? " · " + fmtDur(it.duration) : "");
+      entry.artist + (entry.duration ? " · " + fmtDur(entry.duration) : "");
     b.onclick = () => {
-      playlist.unshift({ title: it.title, artist: it.uploaderName || "YouTube", type: "yt", id });
-      play(0);
+      // Sisa hasil jadi antrean fallback kalau embed yang ini ditolak.
+      fallbackQueue = entries.slice(idx + 1);
+      fallbackTries = 0;
+      playlist.unshift(entry);
+      play(0, true);
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
     box.appendChild(b);
