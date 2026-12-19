@@ -147,6 +147,30 @@
   html[data-theme="light"] .note a{color:#0b6b3a!important}
   html[data-theme="light"] .cmd code{color:#0b6b3a}
   html[data-theme="light"] .menu .cmd code{color:var(--txt)}
+
+  /* visualizer meriah 2026-12-19 — animasi mengikuti status putar,
+     bukan analisis frekuensi audio (embed YouTube cross-origin) */
+  #viz{display:flex;align-items:flex-end;gap:3px;height:56px;margin:16px 2px 4px;overflow:hidden}
+  #viz i{flex:1;min-width:0;height:100%;border-radius:6px 6px 2px 2px;transform-origin:bottom;
+    transform:scaleY(.08);background:linear-gradient(180deg,#f472b6,#a78bfa 45%,#22d3ee 75%,#25d366);
+    opacity:.45;will-change:transform}
+  body.playing #viz i{opacity:1}
+  #vizhint{color:var(--mut);font-size:12px;text-align:center;margin-top:6px}
+  #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+  body.playing .glow{animation:lamps 7s linear infinite}
+  body.playing .player{animation:playerGlow 7s linear infinite}
+  @keyframes lamps{0%{filter:hue-rotate(0deg)}50%{filter:hue-rotate(140deg)}100%{filter:hue-rotate(360deg)}}
+  @keyframes playerGlow{
+    0%,100%{box-shadow:0 20px 44px rgba(0,0,0,.34),0 0 34px rgba(37,211,102,.35)}
+    33%{box-shadow:0 20px 44px rgba(0,0,0,.34),0 0 34px rgba(34,211,238,.40)}
+    66%{box-shadow:0 20px 44px rgba(0,0,0,.34),0 0 34px rgba(244,114,182,.38)}}
+  @media (prefers-reduced-motion:reduce){
+    body.playing .glow,body.playing .player{animation:none}
+    #viz i{transform:scaleY(.3)}
+  }
+  #clearhistory{background:transparent;border:1px solid var(--line);color:var(--mut);
+    border-radius:999px;padding:9px 16px;font:inherit;font-size:13px;cursor:pointer;min-height:44px}
+  html[data-theme="light"] #clearhistory{background:transparent;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -159,6 +183,8 @@
   <div class="player">
     <div id="ytwrap"><div id="yt"></div></div>
     <audio id="audio" controls preload="none"></audio>
+    <div id="viz" aria-hidden="true"></div>
+    <div id="vizhint">Ketuk area kosong buat confetti 🎉</div>
     <div id="now">Cari lagu di bawah</div>
     <div id="artist">—</div>
     <div class="ctrl">
@@ -177,13 +203,19 @@
     <h2>Hasil pencarian</h2>
     <div id="results"></div>
   </div>
+  <div class="list" id="historywrap" style="display:none">
+    <h2>Terakhir diputar</h2>
+    <div id="history"></div>
+    <button id="clearhistory" type="button">Hapus riwayat</button>
+  </div>
 
   <p class="note">Pencarian lewat server publik Piped (tanpa akun/key); kalau servernya lagi mati, cari lewat bot Telegram <a href="https://t.me/strachhbot" style="color:var(--grn)">@strachhbot</a> pakai /cari judul lagu.</p>
-  <p class="note">Catatan jujur: lagu dari YouTube diputar lewat pemutar resmi YouTube, jadi pas layar mati atau pindah aplikasi, browser bisa menjeda putarannya — itu aturan YouTube, bukan halamannya.</p>
+  <p class="note">Catatan jujur: lagu dari YouTube diputar lewat pemutar resmi YouTube, jadi pas layar mati atau pindah aplikasi, browser bisa menjeda putarannya — itu aturan YouTube, bukan halamannya. Visualizer di atas animasi yang mengikuti status putar/jeda, bukan analisis suara aslinya.</p>
 
   <footer>strch.loc.cc/musik — stream tanpa download</footer>
 </div>
 
+<canvas id="confetti" aria-hidden="true"></canvas>
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
 // Antrean putar: kosong di awal, terisi dari hasil pencarian
@@ -196,7 +228,153 @@ let fallbackQueue = [], fallbackTries = 0, watchdog = null, watchdogExtended = f
 const $ = id => document.getElementById(id);
 const audio = $("audio");
 
+// Visualizer meriah: animasi equalizer yang jalan saat lagu diputar dan
+// berhenti saat jeda. Audio embed YouTube cross-origin, jadi ini BUKAN
+// analisis frekuensi asli — geraknya pseudo-random halus mengikuti
+// status putar saja. Ringan: 24 bar transform, rAF hanya saat playing.
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const vizBars = [];
+{
+  const viz = $("viz");
+  for (let i = 0; i < 24; i++) {
+    const bar = document.createElement("i");
+    bar.style.filter = "hue-rotate(" + (i * 9) + "deg)";
+    viz.appendChild(bar);
+    vizBars.push({ el: bar, v: .08, target: .08, phase: Math.random() * 6.28 });
+  }
+}
+let vizRaf = null, vizT = 0;
+function vizFrame(ts) {
+  vizT = ts / 1000;
+  for (let i = 0; i < vizBars.length; i++) {
+    const b = vizBars[i];
+    // Gelombang + acak halus; bar tengah lebih tinggi kayak equalizer.
+    const center = 1 - Math.abs(i - 11.5) / 14;
+    b.target = .12 + center * .55 *
+      (0.5 + 0.5 * Math.sin(vizT * 3.1 + b.phase + i * .55)) *
+      (0.55 + 0.45 * Math.sin(vizT * 7.3 + b.phase * 2));
+    b.v += (b.target - b.v) * .35;
+    b.el.style.transform = "scaleY(" + b.v.toFixed(3) + ")";
+  }
+  vizRaf = requestAnimationFrame(vizFrame);
+}
+function vizSync() {
+  document.body.classList.toggle("playing", playing);
+  if (reduceMotion) return;
+  if (playing && vizRaf === null) {
+    vizRaf = requestAnimationFrame(vizFrame);
+  } else if (!playing && vizRaf !== null) {
+    cancelAnimationFrame(vizRaf);
+    vizRaf = null;
+    for (const b of vizBars) { b.v = .08; b.el.style.transform = "scaleY(.08)"; }
+  }
+}
+
+// Confetti: ketuk area kosong (bukan tombol/input/link) -> ledakan kertas.
+const confCanvas = $("confetti"), confCtx = confCanvas.getContext("2d");
+let confParts = [], confRaf = null;
+const CONF_COLORS = ["#25d366", "#22d3ee", "#a78bfa", "#f472b6", "#fbbf24", "#5eead4"];
+function confResize() {
+  confCanvas.width = innerWidth * devicePixelRatio;
+  confCanvas.height = innerHeight * devicePixelRatio;
+}
+addEventListener("resize", confResize);
+confResize();
+function confFrame() {
+  const dpr = devicePixelRatio;
+  confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+  confParts = confParts.filter(p => p.life > 0);
+  for (const p of confParts) {
+    p.life -= .011;
+    p.vy += .16 * dpr;
+    p.vx *= .985; p.vy *= .99;
+    p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+    confCtx.save();
+    confCtx.translate(p.x, p.y);
+    confCtx.rotate(p.rot);
+    confCtx.globalAlpha = Math.max(p.life, 0);
+    confCtx.fillStyle = p.color;
+    confCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+    confCtx.restore();
+  }
+  if (confParts.length) {
+    confRaf = requestAnimationFrame(confFrame);
+  } else {
+    confRaf = null;
+    confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+  }
+}
+function burstConfetti(x, y) {
+  if (reduceMotion) return;
+  const dpr = devicePixelRatio;
+  for (let i = 0; i < 80 && confParts.length < 320; i++) {
+    const ang = Math.random() * 6.283, sp = (2 + Math.random() * 7) * dpr;
+    confParts.push({
+      x: x * dpr, y: y * dpr,
+      vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 4 * dpr,
+      w: (5 + Math.random() * 6) * dpr, h: (3 + Math.random() * 5) * dpr,
+      rot: Math.random() * 6.283, vr: (Math.random() - .5) * .3,
+      color: CONF_COLORS[i % CONF_COLORS.length], life: 1
+    });
+  }
+  if (confRaf === null) confRaf = requestAnimationFrame(confFrame);
+}
+document.addEventListener("pointerdown", e => {
+  if (e.target.closest("button, input, a, audio, iframe")) return;
+  burstConfetti(e.clientX, e.clientY);
+});
+
+// Riwayat terakhir diputar: tersimpan di localStorage browser HP sendiri,
+// tidak dikirim ke mana-mana dan tidak terlihat publik. Maks 10, tanpa dobel.
+const HISTORY_KEY = "strch-musik-history";
+function loadHistory() {
+  try {
+    const h = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+    return Array.isArray(h) ? h.filter(t => t && t.title && (t.id || t.url)) : [];
+  } catch (e) { return []; }
+}
+function saveHistory(h) {
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(h.slice(0, 10))); } catch (e) {}
+}
+function historyKey(t) { return t.type === "yt" ? "yt:" + t.id : "audio:" + t.url; }
+function recordHistory(t) {
+  const entry = { title: t.title, artist: t.artist, type: t.type };
+  if (t.type === "yt") entry.id = t.id; else entry.url = t.url;
+  if (t.duration) entry.duration = t.duration;
+  const h = loadHistory().filter(x => historyKey(x) !== historyKey(entry));
+  h.unshift(entry);
+  saveHistory(h);
+  renderHistory();
+}
+function renderHistory() {
+  const h = loadHistory();
+  $("historywrap").style.display = h.length ? "block" : "none";
+  const box = $("history");
+  box.innerHTML = "";
+  h.forEach(entry => {
+    const b = document.createElement("button");
+    b.className = "track";
+    b.innerHTML = "<span><b></b><small></small></span><span>▶</span>";
+    b.querySelector("b").textContent = entry.title;
+    b.querySelector("small").textContent =
+      entry.artist + (entry.duration ? " · " + fmtDur(entry.duration) : "");
+    b.onclick = () => {
+      fallbackQueue = []; fallbackTries = 0;
+      playlist.unshift(Object.assign({}, entry));
+      play(0, true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    box.appendChild(b);
+  });
+}
+$("clearhistory").onclick = () => {
+  try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+  renderHistory();
+};
+renderHistory();
+
 function render() {
+  vizSync();
   $("toggle").textContent = playing ? "⏸ Jeda" : "▶ Putar";
   // Kontrol nonaktif sampai ada lagu dipilih dari pencarian.
   $("toggle").disabled = cur < 0;
@@ -295,6 +473,7 @@ function play(i, keepQueue) {
   $("now").textContent = t.title;
   $("artist").textContent = t.artist;
   setSession(t);
+  recordHistory(t);
   if (t.type === "yt") {
     audio.pause(); audio.style.display = "none";
     $("ytwrap").style.display = "block";
