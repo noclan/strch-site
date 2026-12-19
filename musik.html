@@ -90,6 +90,7 @@
     box-shadow:0 12px 28px rgba(37,211,102,.16)}
   .ctrl button{min-height:52px;min-width:64px}
   .ctrl button.main{min-width:132px}
+  .ctrl button:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
 </style>
 </head>
 <body>
@@ -102,12 +103,12 @@
   <div class="player">
     <div id="ytwrap"><div id="yt"></div></div>
     <audio id="audio" controls preload="none"></audio>
-    <div id="now">Pilih lagu di bawah</div>
+    <div id="now">Cari lagu atau tempel link</div>
     <div id="artist">—</div>
     <div class="ctrl">
-      <button id="prev" aria-label="Sebelumnya">⏮</button>
-      <button id="toggle" class="main">▶ Putar</button>
-      <button id="next" aria-label="Berikutnya">⏭</button>
+      <button id="prev" aria-label="Sebelumnya" disabled>⏮</button>
+      <button id="toggle" class="main" disabled>▶ Putar</button>
+      <button id="next" aria-label="Berikutnya" disabled>⏭</button>
     </div>
     <div id="fallback"></div>
   </div>
@@ -121,28 +122,22 @@
     <div id="results"></div>
   </div>
 
-  <div class="list">
-    <h2>Playlist</h2>
-    <div id="tracks"></div>
-  </div>
-
   <div class="add">
     <input id="link" type="url" inputmode="url" placeholder="Tempel link YouTube / audio (mp3, m4a, ogg)">
     <button id="addbtn">Putar</button>
   </div>
 
   <p class="note">Pencarian lewat server publik Piped (tanpa akun/key); kalau servernya lagi mati, cari lewat bot Telegram <a href="https://t.me/strachhbot" style="color:var(--grn)">@strachhbot</a> pakai /cari judul lagu.</p>
-  <p class="note">Catatan jujur: lagu dari YouTube diputar lewat pemutar resmi YouTube, jadi pas layar mati atau pindah aplikasi, browser bisa menjeda putarannya — itu aturan YouTube, bukan halamannya. Link audio langsung (mp3/m4a/ogg) jalan di background dan bisa dikontrol dari notifikasi. Playlist bawaan pakai video resmi karena nggak ada sumber stream audio langsung yang sah buat lagu-lagu ini.</p>
+  <p class="note">Catatan jujur: lagu dari YouTube diputar lewat pemutar resmi YouTube, jadi pas layar mati atau pindah aplikasi, browser bisa menjeda putarannya — itu aturan YouTube, bukan halamannya. Link audio langsung (mp3/m4a/ogg) jalan di background dan bisa dikontrol dari notifikasi.</p>
 
   <footer>strch.loc.cc/musik — stream tanpa download</footer>
 </div>
 
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
-const playlist = [
-  { title: "Namu", artist: "SABLE HILLS", type: "yt", id: "UpdV9vITTIg" },
-  { title: "Higanbana (Live in Korea 2026)", artist: "SABLE HILLS", type: "yt", id: "KHNW2u4stYU" },
-];
+// Antrean putar: kosong di awal, terisi dari hasil pencarian, link tempel,
+// atau parameter bot Telegram. Nggak ada playlist bawaan.
+const playlist = [];
 let cur = -1, yt = null, ytReady = false, playing = false;
 // Hasil pencarian berikutnya, dicoba otomatis kalau embed video ini ditolak
 // YouTube (video Topic/label sering embed-disabled -> pemutar blank hitam).
@@ -151,17 +146,11 @@ const $ = id => document.getElementById(id);
 const audio = $("audio");
 
 function render() {
-  $("tracks").innerHTML = "";
-  playlist.forEach((t, i) => {
-    const b = document.createElement("button");
-    b.className = "track" + (i === cur ? " on" : "");
-    b.innerHTML = "<span><b></b><small></small></span><span>" + (i === cur && playing ? "⏸" : "▶") + "</span>";
-    b.querySelector("b").textContent = t.title;
-    b.querySelector("small").textContent = t.artist;
-    b.onclick = () => (i === cur ? toggle() : play(i));
-    $("tracks").appendChild(b);
-  });
   $("toggle").textContent = playing ? "⏸ Jeda" : "▶ Putar";
+  // Kontrol nonaktif sampai ada lagu dipilih dari pencarian/link.
+  $("toggle").disabled = cur < 0;
+  $("prev").disabled = playlist.length < 2;
+  $("next").disabled = playlist.length < 2;
 }
 
 function setSession(t) {
@@ -211,6 +200,7 @@ function ytFailed(reason) {
   clearTimeout(watchdog);
   playing = false;
   const failed = playlist[cur];
+  if (!failed) { render(); return; }
   // Coba hasil pencarian berikutnya yang mungkin bisa di-embed (maks 4x).
   while (fallbackQueue.length && fallbackTries < 4) {
     const nxt = fallbackQueue.shift();
@@ -247,6 +237,7 @@ function startYt() {
 }
 
 function play(i, keepQueue) {
+  if (!playlist[i]) return;
   if (!keepQueue) { fallbackQueue = []; fallbackTries = 0; }
   cur = i;
   const t = playlist[i];
@@ -271,7 +262,7 @@ function play(i, keepQueue) {
 }
 
 function toggle(force) {
-  if (cur < 0) { play(0); return; }
+  if (cur < 0) return;
   const t = playlist[cur];
   const want = force !== undefined ? force : !playing;
   if (t.type === "yt") { if (ytReady) want ? yt.playVideo() : yt.pauseVideo(); }
@@ -281,7 +272,7 @@ function toggle(force) {
 }
 
 function step(d) {
-  if (!playlist.length) return;
+  if (cur < 0 || playlist.length < 2) return;
   play((cur + d + playlist.length) % playlist.length);
 }
 
