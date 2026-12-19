@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>strch musik — stream</title>
+<meta name="description" content="Stream lagu dari browser, tanpa download file.">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root { --bg:#070a0e; --card:#10161e; --line:#1d2733; --txt:#e8f0f7; --mut:#8b98a5; --grn:#25d366; }
+  body { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--txt); min-height:100vh; }
+  .glow { position:fixed; inset:0; pointer-events:none; background:
+    radial-gradient(600px 400px at 15% -5%, rgba(37,211,102,.16), transparent 60%),
+    radial-gradient(700px 500px at 110% 110%, rgba(18,140,126,.14), transparent 60%); }
+  .wrap { position:relative; max-width:640px; margin:0 auto; padding:40px 20px; }
+  h1 { font-size:44px; letter-spacing:-2px; } h1 span { color:var(--grn); }
+  .sub { color:var(--mut); margin:8px 0 24px; line-height:1.5; }
+  .player { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:18px; }
+  #ytwrap { position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:14px; overflow:hidden; display:none; }
+  #ytwrap iframe, #yt { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  #now { font-size:19px; font-weight:700; margin:16px 0 2px; }
+  #artist { color:var(--mut); font-size:14px; margin-bottom:14px; }
+  .ctrl { display:flex; gap:10px; justify-content:center; margin:14px 0 4px; }
+  .ctrl button { background:#1a232e; color:var(--txt); border:1px solid var(--line); border-radius:999px; padding:12px 22px; font:inherit; font-size:16px; cursor:pointer; }
+  .ctrl button.main { background:var(--grn); color:#04150a; font-weight:800; padding:12px 34px; }
+  audio { width:100%; margin-top:12px; display:none; }
+  .list { margin-top:22px; }
+  .list h2 { font-size:12px; text-transform:uppercase; letter-spacing:2.5px; color:var(--mut); margin-bottom:12px; }
+  .track { display:flex; justify-content:space-between; align-items:center; width:100%; text-align:left;
+    background:var(--card); border:1px solid var(--line); border-radius:16px; padding:15px 16px; margin-bottom:10px;
+    color:var(--txt); font:inherit; cursor:pointer; }
+  .track.on { border-color:rgba(37,211,102,.6); }
+  .track small { color:var(--mut); display:block; margin-top:2px; }
+  .add { display:flex; gap:8px; margin-top:18px; }
+  .add input { flex:1; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:13px 14px; color:var(--txt); font:inherit; min-width:0; }
+  .add button { background:var(--grn); color:#04150a; font-weight:800; border:0; border-radius:14px; padding:13px 18px; font:inherit; cursor:pointer; }
+  .note { color:var(--mut); font-size:13px; line-height:1.55; margin-top:18px; }
+  footer { margin-top:36px; padding-top:18px; border-top:1px solid var(--line); color:#55636f; font-size:13px; }
+  footer a { color:var(--mut); }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<div class="wrap">
+  <h1>strch<span> musik</span></h1>
+  <p class="sub">Stream lagu langsung dari browser. Nggak ada file yang masuk HP.</p>
+
+  <div class="player">
+    <div id="ytwrap"><div id="yt"></div></div>
+    <audio id="audio" controls preload="none"></audio>
+    <div id="now">Pilih lagu di bawah</div>
+    <div id="artist">—</div>
+    <div class="ctrl">
+      <button id="prev" aria-label="Sebelumnya">⏮</button>
+      <button id="toggle" class="main">▶ Putar</button>
+      <button id="next" aria-label="Berikutnya">⏭</button>
+    </div>
+  </div>
+
+  <div class="list">
+    <h2>Playlist</h2>
+    <div id="tracks"></div>
+  </div>
+
+  <div class="add">
+    <input id="link" type="url" inputmode="url" placeholder="Tempel link YouTube / audio (mp3, m4a, ogg)">
+    <button id="addbtn">Putar</button>
+  </div>
+
+  <p class="note">Catatan jujur: lagu dari YouTube diputar lewat pemutar resmi YouTube, jadi pas layar mati atau pindah aplikasi, browser bisa menjeda putarannya — itu aturan YouTube, bukan halamannya. Link audio langsung (mp3/m4a/ogg) jalan di background dan bisa dikontrol dari notifikasi. Playlist bawaan pakai video resmi karena nggak ada sumber stream audio langsung yang sah buat lagu-lagu ini.</p>
+
+  <footer><a href="/">← strch.loc.cc</a></footer>
+</div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+const playlist = [
+  { title: "Namu", artist: "SABLE HILLS", type: "yt", id: "UpdV9vITTIg" },
+  { title: "Higanbana (Live in Korea 2026)", artist: "SABLE HILLS", type: "yt", id: "KHNW2u4stYU" },
+];
+let cur = -1, yt = null, ytReady = false, playing = false;
+const $ = id => document.getElementById(id);
+const audio = $("audio");
+
+function render() {
+  $("tracks").innerHTML = "";
+  playlist.forEach((t, i) => {
+    const b = document.createElement("button");
+    b.className = "track" + (i === cur ? " on" : "");
+    b.innerHTML = "<span><b></b><small></small></span><span>" + (i === cur && playing ? "⏸" : "▶") + "</span>";
+    b.querySelector("b").textContent = t.title;
+    b.querySelector("small").textContent = t.artist;
+    b.onclick = () => (i === cur ? toggle() : play(i));
+    $("tracks").appendChild(b);
+  });
+  $("toggle").textContent = playing ? "⏸ Jeda" : "▶ Putar";
+}
+
+function setSession(t) {
+  if ("mediaSession" in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist, album: "strch musik" });
+    navigator.mediaSession.setActionHandler("play", () => toggle(true));
+    navigator.mediaSession.setActionHandler("pause", () => toggle(false));
+    navigator.mediaSession.setActionHandler("previoustrack", () => step(-1));
+    navigator.mediaSession.setActionHandler("nexttrack", () => step(1));
+  }
+}
+
+function onYouTubeIframeAPIReady() {
+  yt = new YT.Player("yt", {
+    playerVars: { playsinline: 1, rel: 0 },
+    events: {
+      onReady: () => { ytReady = true; if (cur >= 0 && playlist[cur].type === "yt") startYt(); },
+      onStateChange: e => {
+        if (e.data === YT.PlayerState.PLAYING) { playing = true; render(); }
+        if (e.data === YT.PlayerState.PAUSED) { playing = false; render(); }
+        if (e.data === YT.PlayerState.ENDED) step(1);
+      }
+    }
+  });
+}
+
+function startYt() {
+  yt.loadVideoById(playlist[cur].id);
+  yt.playVideo();
+}
+
+function play(i) {
+  cur = i;
+  const t = playlist[i];
+  $("now").textContent = t.title;
+  $("artist").textContent = t.artist;
+  setSession(t);
+  if (t.type === "yt") {
+    audio.pause(); audio.style.display = "none";
+    $("ytwrap").style.display = "block";
+    if (ytReady) startYt();
+  } else {
+    if (ytReady) yt.pauseVideo();
+    $("ytwrap").style.display = "none";
+    audio.style.display = "block";
+    audio.src = t.url;
+    audio.play();
+  }
+  playing = true;
+  render();
+}
+
+function toggle(force) {
+  if (cur < 0) { play(0); return; }
+  const t = playlist[cur];
+  const want = force !== undefined ? force : !playing;
+  if (t.type === "yt") { if (ytReady) want ? yt.playVideo() : yt.pauseVideo(); }
+  else { want ? audio.play() : audio.pause(); }
+  playing = want;
+  render();
+}
+
+function step(d) {
+  if (!playlist.length) return;
+  play((cur + d + playlist.length) % playlist.length);
+}
+
+audio.addEventListener("play", () => { playing = true; render(); });
+audio.addEventListener("pause", () => { playing = false; render(); });
+audio.addEventListener("ended", () => step(1));
+$("toggle").onclick = () => toggle();
+$("prev").onclick = () => step(-1);
+$("next").onclick = () => step(1);
+
+$("addbtn").onclick = () => {
+  const v = $("link").value.trim();
+  if (!v) return;
+  const m = v.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/);
+  if (m) playlist.push({ title: "YouTube", artist: v, type: "yt", id: m[1] });
+  else if (/^https?:\/\//.test(v)) playlist.push({ title: v.split("/").pop() || "Audio", artist: "Link audio", type: "audio", url: v });
+  else { alert("Link-nya nggak dikenali."); return; }
+  $("link").value = "";
+  play(playlist.length - 1);
+};
+$("link").addEventListener("keydown", e => { if (e.key === "Enter") $("addbtn").click(); });
+
+render();
+</script>
+</body>
+</html>
