@@ -155,8 +155,6 @@
     transform:scaleY(.08);background:linear-gradient(180deg,#f472b6,#a78bfa 45%,#22d3ee 75%,#25d366);
     opacity:.45;will-change:transform}
   body.playing #viz i{opacity:1}
-  #vizhint{color:var(--mut);font-size:12px;text-align:center;margin-top:6px}
-  #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
   body.playing .glow{animation:lamps 7s linear infinite}
   body.playing .player{animation:playerGlow 7s linear infinite}
   @keyframes lamps{0%{filter:hue-rotate(0deg)}50%{filter:hue-rotate(140deg)}100%{filter:hue-rotate(360deg)}}
@@ -184,7 +182,6 @@
     <div id="ytwrap"><div id="yt"></div></div>
     <audio id="audio" controls preload="none"></audio>
     <div id="viz" aria-hidden="true"></div>
-    <div id="vizhint">Ketuk area kosong buat confetti 🎉</div>
     <div id="now">Cari lagu di bawah</div>
     <div id="artist">—</div>
     <div class="ctrl">
@@ -215,7 +212,6 @@
   <footer>strch.loc.cc/musik — stream tanpa download</footer>
 </div>
 
-<canvas id="confetti" aria-hidden="true"></canvas>
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
 // Antrean putar: kosong di awal, terisi dari hasil pencarian
@@ -269,60 +265,6 @@ function vizSync() {
     for (const b of vizBars) { b.v = .08; b.el.style.transform = "scaleY(.08)"; }
   }
 }
-
-// Confetti: ketuk area kosong (bukan tombol/input/link) -> ledakan kertas.
-const confCanvas = $("confetti"), confCtx = confCanvas.getContext("2d");
-let confParts = [], confRaf = null;
-const CONF_COLORS = ["#25d366", "#22d3ee", "#a78bfa", "#f472b6", "#fbbf24", "#5eead4"];
-function confResize() {
-  confCanvas.width = innerWidth * devicePixelRatio;
-  confCanvas.height = innerHeight * devicePixelRatio;
-}
-addEventListener("resize", confResize);
-confResize();
-function confFrame() {
-  const dpr = devicePixelRatio;
-  confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
-  confParts = confParts.filter(p => p.life > 0);
-  for (const p of confParts) {
-    p.life -= .011;
-    p.vy += .16 * dpr;
-    p.vx *= .985; p.vy *= .99;
-    p.x += p.vx; p.y += p.vy; p.rot += p.vr;
-    confCtx.save();
-    confCtx.translate(p.x, p.y);
-    confCtx.rotate(p.rot);
-    confCtx.globalAlpha = Math.max(p.life, 0);
-    confCtx.fillStyle = p.color;
-    confCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-    confCtx.restore();
-  }
-  if (confParts.length) {
-    confRaf = requestAnimationFrame(confFrame);
-  } else {
-    confRaf = null;
-    confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
-  }
-}
-function burstConfetti(x, y) {
-  if (reduceMotion) return;
-  const dpr = devicePixelRatio;
-  for (let i = 0; i < 80 && confParts.length < 320; i++) {
-    const ang = Math.random() * 6.283, sp = (2 + Math.random() * 7) * dpr;
-    confParts.push({
-      x: x * dpr, y: y * dpr,
-      vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 4 * dpr,
-      w: (5 + Math.random() * 6) * dpr, h: (3 + Math.random() * 5) * dpr,
-      rot: Math.random() * 6.283, vr: (Math.random() - .5) * .3,
-      color: CONF_COLORS[i % CONF_COLORS.length], life: 1
-    });
-  }
-  if (confRaf === null) confRaf = requestAnimationFrame(confFrame);
-}
-document.addEventListener("pointerdown", e => {
-  if (e.target.closest("button, input, a, audio, iframe")) return;
-  burstConfetti(e.clientX, e.clientY);
-});
 
 // Riwayat terakhir diputar: tersimpan di localStorage browser HP sendiri,
 // tidak dikirim ke mana-mana dan tidak terlihat publik. Maks 10, tanpa dobel.
