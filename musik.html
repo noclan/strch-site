@@ -2,7 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#070a0e">
 <title>strch musik — stream</title>
 <meta name="description" content="Stream lagu dari browser, tanpa download file.">
 <style>
@@ -45,6 +46,50 @@
   nav.top .brand span { color:var(--grn); }
   nav.top a.item { color:var(--mut); text-decoration:none; font-size:14px; font-weight:600; padding:8px 14px; border:1px solid var(--line); border-radius:999px; background:var(--card); }
   nav.top a.item.on { color:#04150a; background:var(--grn); border-color:var(--grn); }
+
+  /* UI refresh 2026-12-19 */
+  :root{--acc:#25d366;--acc2:#22d3ee;--vio:#a78bfa}
+  html{scroll-behavior:smooth}
+  body{overflow-x:clip}
+  body{background:
+    radial-gradient(700px 420px at 90% -10%, rgba(167,139,250,.16), transparent 60%),
+    radial-gradient(650px 420px at -10% 30%, rgba(34,211,238,.10), transparent 60%),
+    radial-gradient(700px 500px at 110% 110%, rgba(37,211,102,.13), transparent 60%),var(--bg)}
+  .wrap{padding:18px 16px calc(44px + env(safe-area-inset-bottom))}
+  nav.top{position:sticky;top:10px;z-index:20;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;
+    margin:0 0 26px;padding:7px;border:1px solid rgba(255,255,255,.09);border-radius:999px;
+    background:rgba(13,19,27,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    box-shadow:0 14px 34px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.06)}
+  nav.top .brand{flex:none;margin:0 2px 0 8px;font-size:19px;font-weight:900}
+  nav.top .brand span{background:linear-gradient(90deg,var(--grn),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  nav.top a.item{flex:1;text-align:center;white-space:nowrap;min-height:44px;display:flex;align-items:center;justify-content:center;
+    padding:10px 4px;font-size:13.5px;border-color:transparent;background:transparent;transition:.18s}
+  nav.top a.item:active{transform:scale(.96)}
+  nav.top a.item.on{color:#04150a;background:linear-gradient(120deg,var(--grn),#5eead4);border-color:transparent;
+    box-shadow:0 6px 18px rgba(37,211,102,.35)}
+  h1{font-weight:900}
+  h1 span{background:linear-gradient(92deg,var(--grn) 10%,var(--acc2) 55%,var(--vio));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .chat,.board,.how,.box,.player{background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,0) 42%),var(--card);
+    border-color:rgba(255,255,255,.09);box-shadow:0 20px 44px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.05)}
+  button,.dl,.add button{min-height:52px}
+  button.main,.dl:not(.alt),.add button,.ctrl button.main{background:linear-gradient(120deg,var(--grn),#2dd4bf);border-color:transparent;
+    box-shadow:0 10px 24px rgba(37,211,102,.28)}
+  button:active,.dl:active,.track:active,.cmd:active{transform:scale(.98)}
+  input,textarea{transition:border-color .18s, box-shadow .18s}
+  input:focus{box-shadow:0 0 0 4px rgba(37,211,102,.16)}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .wrap>*{animation:rise .5s both}
+  .wrap>*:nth-child(2){animation-delay:.05s}.wrap>*:nth-child(3){animation-delay:.1s}
+  .wrap>*:nth-child(4){animation-delay:.15s}.wrap>*:nth-child(5){animation-delay:.2s}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  h1{font-size:clamp(40px,11vw,54px)}
+  .track{min-height:64px;background:linear-gradient(155deg,rgba(255,255,255,.04),rgba(255,255,255,0) 45%),var(--card);
+    box-shadow:0 10px 24px rgba(0,0,0,.26);transition:.18s}
+  .track.on{border-color:rgba(45,212,191,.65);background:linear-gradient(120deg,rgba(37,211,102,.14),rgba(167,139,250,.12)),var(--card);
+    box-shadow:0 12px 28px rgba(37,211,102,.16)}
+  .ctrl button{min-height:52px;min-width:64px}
+  .ctrl button.main{min-width:132px}
 </style>
 </head>
 <body>
