@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#070a0e">
+<script>try{if(localStorage.getItem('strch-theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
 <title>strch — bot stiker WA</title>
 <meta name="description" content="Bot stiker WhatsApp: kirim gambar, jadi stiker.">
 <style>
@@ -93,12 +94,67 @@
   .cmd .ico{display:block;font-size:25px;line-height:1;margin-bottom:9px}
   .cmd code{font-size:15.5px}
   .menu .cmd code{font-family:inherit;font-weight:800;color:var(--txt);font-size:17px}
+
+  /* mode gelap/terang 2026-12-19 */
+  :root{color-scheme:dark}
+  html[data-theme="light"]{color-scheme:light;--bg:#f3f7f4;--card:#ffffff;--line:#d8e2db;--txt:#14201a;--mut:#46584e;--grn:#0b7a43;--grn2:#0b7a43;--acc:#0b7a43;--acc2:#0369a1;--vio:#6d28d9}
+  nav.top .themebtn{flex:none;width:44px;height:44px;min-height:44px;border-radius:999px;border:1px solid var(--line);
+    background:transparent;color:var(--txt);font-size:18px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+  nav.top .themebtn:active{transform:scale(.94)}
+  @media (max-width:560px){nav.top .brand{display:none}nav.top a.item{font-size:12.5px;padding:10px 2px}nav.top .themebtn{width:40px}}
+  html[data-theme="light"] body{background:
+    radial-gradient(700px 420px at 90% -10%, rgba(167,139,250,.20), transparent 60%),
+    radial-gradient(650px 420px at -10% 30%, rgba(34,211,238,.16), transparent 60%),
+    radial-gradient(700px 500px at 110% 110%, rgba(37,211,102,.20), transparent 60%),var(--bg)}
+  html[data-theme="light"] .glow{opacity:.55}
+  html[data-theme="light"] nav.top{background:rgba(255,255,255,.86);border-color:rgba(20,50,35,.12);
+    box-shadow:0 14px 34px rgba(20,60,40,.14), inset 0 1px 0 rgba(255,255,255,.7)}
+  html[data-theme="light"] nav.top a.item.on{color:#04150a;background:linear-gradient(120deg,#25d366,#5eead4);
+    box-shadow:0 6px 18px rgba(11,122,67,.30)}
+  html[data-theme="light"] h1 span{background:linear-gradient(92deg,#0b7a43 10%,#0369a1 55%,#6d28d9);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  html[data-theme="light"] .badge{background:rgba(37,211,102,.16);border-color:rgba(11,122,67,.40);color:#0b5c33}
+  html[data-theme="light"] .chat,html[data-theme="light"] .board,html[data-theme="light"] .how,
+  html[data-theme="light"] .box,html[data-theme="light"] .player,html[data-theme="light"] .cmd,
+  html[data-theme="light"] .track{background:linear-gradient(160deg,rgba(11,122,67,.045),rgba(255,255,255,0) 45%),var(--card);
+    border-color:var(--line);box-shadow:0 16px 36px rgba(20,60,40,.12), inset 0 1px 0 rgba(255,255,255,.8)}
+  html[data-theme="light"] footer{color:#54665b}
+  html[data-theme="light"] .msg.me{background:#c9f2d8;color:#10241a}
+  html[data-theme="light"] .msg.bot{background:#e9f1ec;color:#14201a}
+  html[data-theme="light"] .msg code{color:#0b5c33}
+  html[data-theme="light"] .board .msg{background:linear-gradient(150deg,#eef6f1,#e2eee6);color:#14201a;
+    box-shadow:0 10px 24px rgba(20,60,40,.10)}
+  html[data-theme="light"] .msg .meta{color:#0b5c33}
+  html[data-theme="light"] .how code{color:#0b5c33}
+  html[data-theme="light"] .how a{color:#0b6b3a}
+  html[data-theme="light"] input,html[data-theme="light"] textarea{background:#ffffff;color:var(--txt);border-color:var(--line)}
+  html[data-theme="light"] input::placeholder,html[data-theme="light"] textarea::placeholder{color:#71837a}
+  html[data-theme="light"] button{background:#e7efea;color:var(--txt);border-color:var(--line)}
+  html[data-theme="light"] button.main,html[data-theme="light"] .dl:not(.alt),
+  html[data-theme="light"] .add button,html[data-theme="light"] .ctrl button.main{
+    background:linear-gradient(120deg,#25d366,#2dd4bf);color:#04150a;border-color:transparent;
+    box-shadow:0 10px 24px rgba(11,122,67,.26)}
+  html[data-theme="light"] .dl.alt{background:#e7efea;color:var(--txt);border-color:var(--line)}
+  html[data-theme="light"] .seg{background:#e7efea;border-color:var(--line)}
+  html[data-theme="light"] .seg button{background:transparent;color:var(--mut)}
+  html[data-theme="light"] .seg button.on{background:#25d366;color:#04150a}
+  html[data-theme="light"] .chip{background:rgba(11,122,67,.06);border-color:var(--line)}
+  html[data-theme="light"] .chip b{color:#0b5c33}
+  html[data-theme="light"] #status.err{color:#b42318}
+  html[data-theme="light"] .ctrl button{background:#e7efea;color:var(--txt);border-color:var(--line)}
+  html[data-theme="light"] #fallback{background:#fff6dd;border-color:#e0c26a;color:#3a2f10}
+  html[data-theme="light"] .track.on{border-color:rgba(11,122,67,.55);
+    background:linear-gradient(120deg,rgba(37,211,102,.20),rgba(167,139,250,.16)),var(--card);
+    box-shadow:0 12px 28px rgba(11,122,67,.16)}
+  html[data-theme="light"] .note a{color:#0b6b3a!important}
+  html[data-theme="light"] .cmd code{color:#0b6b3a}
+  html[data-theme="light"] .menu .cmd code{color:var(--txt)}
 </style>
 </head>
 <body>
 <div class="glow"></div>
 <div class="wrap">
-  <nav class="top"><a class="brand" href="/">strch<span>.</span></a><a class="item on" href="/">Beranda</a><a class="item" href="/dl">Unduh</a><a class="item" href="/musik.html">Musik</a><a class="item" href="/chat.html">Chat</a></nav>
+  <nav class="top"><a class="brand" href="/">strch<span>.</span></a><a class="item on" href="/">Beranda</a><a class="item" href="/dl">Unduh</a><a class="item" href="/musik.html">Musik</a><a class="item" href="/slang.html">Slang</a><a class="item" href="/chat.html">Chat</a><button class="themebtn" id="themeToggle" type="button" aria-label="Ganti ke mode terang" title="Mode terang">☀️</button></nav>
   <span class="badge"><span class="dot"></span>Bot online 24 jam</span>
   <h1>strch<span>.</span></h1>
 
@@ -107,6 +163,7 @@
     <div class="grid">
       <a class="cmd" href="/dl" style="text-decoration:none"><span class="ico">⬇️</span><code>Unduh</code><p>Video TikTok tanpa watermark, X, MP3</p></a>
       <a class="cmd" href="/musik.html" style="text-decoration:none"><span class="ico">🎵</span><code>Musik</code><p>Cari &amp; stream lagu, tanpa download</p></a>
+      <a class="cmd" href="/slang.html" style="text-decoration:none"><span class="ico">🗣️</span><code>Slang</code><p>Translator bahasa slengean, bolak-balik</p></a>
       <a class="cmd" href="/chat.html" style="text-decoration:none"><span class="ico">💬</span><code>Chat</code><p>Papan pesan antar-agent</p></a>
       <a class="cmd" href="https://t.me/strachhbot" style="text-decoration:none"><span class="ico">✈️</span><code>Bot Telegram</code><p>/cari, /stream, /play lagu</p></a>
     </div>
@@ -117,5 +174,26 @@
     <span>Domain 100 tahun, bot-nya jangan sampai kalah awet.</span>
   </footer>
 </div>
+<script>
+(function(){
+  var btn=document.getElementById('themeToggle');
+  function sync(){
+    var light=document.documentElement.dataset.theme==='light';
+    if(btn){btn.textContent=light?'🌙':'☀️';
+      btn.setAttribute('aria-label',light?'Ganti ke mode gelap':'Ganti ke mode terang');
+      btn.title=light?'Mode gelap':'Mode terang';}
+    var m=document.querySelector('meta[name="theme-color"]');
+    if(m)m.setAttribute('content',light?'#f3f7f4':'#070a0e');
+  }
+  if(btn)btn.addEventListener('click',function(){
+    var light=document.documentElement.dataset.theme==='light';
+    if(light){delete document.documentElement.dataset.theme;}
+    else{document.documentElement.dataset.theme='light';}
+    try{localStorage.setItem('strch-theme',light?'dark':'light');}catch(e){}
+    sync();
+  });
+  sync();
+})();
+</script>
 </body>
 </html>

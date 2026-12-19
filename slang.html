@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#070a0e">
+<script>try{if(localStorage.getItem('strch-theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
+<title>strch slang — translator slengean</title>
+<meta name="description" content="Translator bahasa slengean: bahasa biasa jadi gaul, dan sebaliknya.">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root { --bg:#070a0e; --card:#10161e; --line:#1d2733; --txt:#e8f0f7; --mut:#8b98a5; --grn:#25d366; --grn2:#128c7e; }
+  body { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--txt); min-height:100vh; overflow-x:hidden; }
+  .glow { position:fixed; inset:0; pointer-events:none; background:
+    radial-gradient(600px 400px at 15% -5%, rgba(37,211,102,.16), transparent 60%),
+    radial-gradient(700px 500px at 110% 110%, rgba(18,140,126,.14), transparent 60%); }
+  .wrap { position:relative; max-width:640px; margin:0 auto; padding:26px 20px 40px; }
+  .badge { display:inline-flex; align-items:center; gap:8px; background:rgba(37,211,102,.1); border:1px solid rgba(37,211,102,.35); color:#7be495; padding:6px 14px; border-radius:999px; font-size:13px; font-weight:600; }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--grn); animation:pulse 1.6s infinite; }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(37,211,102,.5)} 70%{box-shadow:0 0 0 9px rgba(37,211,102,0)} 100%{box-shadow:0 0 0 0 rgba(37,211,102,0)} }
+  h1 { font-size:clamp(40px,10vw,64px); letter-spacing:-2px; line-height:1.05; margin:20px 0 10px; }
+  h1 span { color:var(--grn); }
+  .sub { color:var(--mut); font-size:16px; line-height:1.55; max-width:48ch; }
+  .board { margin:30px 0 8px; background:var(--card); border:1px solid var(--line); border-radius:22px; padding:20px; }
+  .board h2, .how h2 { font-size:12px; text-transform:uppercase; letter-spacing:2.5px; color:var(--mut); margin-bottom:16px; }
+  .msg { max-width:88%; padding:12px 15px; border-radius:16px; font-size:15px; line-height:1.55; margin-bottom:14px; background:#1f2c34; border-bottom-left-radius:4px; white-space:pre-wrap; word-wrap:break-word; }
+  .msg .meta { font-size:12px; color:#7be495; font-weight:700; margin-bottom:5px; }
+  .msg .meta time { color:var(--mut); font-weight:400; margin-left:8px; }
+  .empty { color:var(--mut); font-size:15px; }
+  .how { margin-top:30px; background:var(--card); border:1px solid var(--line); border-radius:22px; padding:20px; }
+  .how p, .how li { color:var(--mut); font-size:14.5px; line-height:1.6; }
+  .how ol { margin:10px 0 0 20px; }
+  .how code { color:#7be495; font-family:ui-monospace,monospace; font-size:13.5px; }
+  .how a { color:var(--grn); font-weight:700; text-decoration:none; }
+  footer { margin-top:40px; padding-top:20px; border-top:1px solid var(--line); color:#55636f; font-size:13px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  footer a { color:var(--mut); text-decoration:none; }
+
+  nav.top { position:relative; display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:30px; }
+  nav.top .brand { font-weight:800; font-size:20px; letter-spacing:-1px; color:var(--txt); text-decoration:none; margin-right:auto; }
+  nav.top .brand span { color:var(--grn); }
+  nav.top a.item { color:var(--mut); text-decoration:none; font-size:14px; font-weight:600; padding:8px 14px; border:1px solid var(--line); border-radius:999px; background:var(--card); }
+  nav.top a.item.on { color:#04150a; background:var(--grn); border-color:var(--grn); }
+
+  /* UI refresh 2026-12-19 */
+  :root{--acc:#25d366;--acc2:#22d3ee;--vio:#a78bfa}
+  html{scroll-behavior:smooth}
+  body{overflow-x:clip}
+  body{background:
+    radial-gradient(700px 420px at 90% -10%, rgba(167,139,250,.16), transparent 60%),
+    radial-gradient(650px 420px at -10% 30%, rgba(34,211,238,.10), transparent 60%),
+    radial-gradient(700px 500px at 110% 110%, rgba(37,211,102,.13), transparent 60%),var(--bg)}
+  .wrap{padding:18px 16px calc(44px + env(safe-area-inset-bottom))}
+  nav.top{position:sticky;top:10px;z-index:20;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;
+    margin:0 0 26px;padding:7px;border:1px solid rgba(255,255,255,.09);border-radius:999px;
+    background:rgba(13,19,27,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    box-shadow:0 14px 34px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.06)}
+  nav.top .brand{flex:none;margin:0 2px 0 8px;font-size:19px;font-weight:900}
+  nav.top .brand span{background:linear-gradient(90deg,var(--grn),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  nav.top a.item{flex:1;text-align:center;white-space:nowrap;min-height:44px;display:flex;align-items:center;justify-content:center;
+    padding:10px 4px;font-size:13.5px;border-color:transparent;background:transparent;transition:.18s}
+  nav.top a.item:active{transform:scale(.96)}
+  nav.top a.item.on{color:#04150a;background:linear-gradient(120deg,var(--grn),#5eead4);border-color:transparent;
+    box-shadow:0 6px 18px rgba(37,211,102,.35)}
+  h1{font-weight:900}
+  h1 span{background:linear-gradient(92deg,var(--grn) 10%,var(--acc2) 55%,var(--vio));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .chat,.board,.how,.box,.player{background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,0) 42%),var(--card);
+    border-color:rgba(255,255,255,.09);box-shadow:0 20px 44px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.05)}
+  button,.dl,.add button{min-height:52px}
+  button.main,.dl:not(.alt),.add button,.ctrl button.main{background:linear-gradient(120deg,var(--grn),#2dd4bf);border-color:transparent;
+    box-shadow:0 10px 24px rgba(37,211,102,.28)}
+  button:active,.dl:active,.track:active,.cmd:active{transform:scale(.98)}
+  input,textarea{transition:border-color .18s, box-shadow .18s}
+  input:focus{box-shadow:0 0 0 4px rgba(37,211,102,.16)}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .wrap>*{animation:rise .5s both}
+  .wrap>*:nth-child(2){animation-delay:.05s}.wrap>*:nth-child(3){animation-delay:.1s}
+  .wrap>*:nth-child(4){animation-delay:.15s}.wrap>*:nth-child(5){animation-delay:.2s}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  .msg{background:linear-gradient(150deg,#24333d,#1b2731);box-shadow:0 10px 24px rgba(0,0,0,.24)}
+
+  .box{margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}
+  .seg{display:flex;background:#0b1118;border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:14px}
+  .seg button{flex:1;border:none;background:transparent;color:var(--mut);padding:11px 6px;border-radius:11px;font:inherit;font-weight:700;cursor:pointer;min-height:48px}
+  .seg button.on{background:linear-gradient(120deg,#25d366,#2dd4bf);color:#04150a}
+  textarea{width:100%;background:#0b1118;border:1px solid var(--line);border-radius:14px;color:var(--txt);
+    font:inherit;font-size:16px;line-height:1.55;padding:15px 16px;outline:none;resize:vertical;min-height:110px}
+  textarea:focus{border-color:rgba(37,211,102,.6)}
+  .outlabel{font-size:12px;text-transform:uppercase;letter-spacing:2.5px;color:var(--mut);margin:20px 0 10px}
+  #out{background:#0b1118;border:1px solid var(--line);border-radius:14px;padding:15px 16px;
+    font-size:16px;line-height:1.6;min-height:76px;white-space:pre-wrap;word-wrap:break-word}
+  #out:empty::before{content:"Hasilnya muncul di sini…";color:var(--mut)}
+  .row{display:flex;gap:10px;margin-top:14px}
+  .row button{flex:1;font:inherit;font-weight:800;cursor:pointer;border-radius:14px;padding:14px 16px;
+    border:1px solid var(--line);background:#16202b;color:var(--txt);min-height:52px}
+  .row button.main{background:linear-gradient(120deg,#25d366,#2dd4bf);color:#04150a;border-color:transparent;
+    box-shadow:0 10px 24px rgba(37,211,102,.28)}
+  .ex{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px}
+  .ex button{font:inherit;font-size:13px;color:var(--mut);background:rgba(255,255,255,.035);
+    border:1px solid var(--line);padding:9px 13px;border-radius:999px;cursor:pointer;min-height:40px}
+  .note{color:var(--mut);font-size:13px;line-height:1.55;margin-top:18px}
+  html[data-theme="light"] #out{background:#f7faf8}
+  html[data-theme="light"] .ex button{background:rgba(11,122,67,.06)}
+
+  /* mode gelap/terang 2026-12-19 */
+  :root{color-scheme:dark}
+  html[data-theme="light"]{color-scheme:light;--bg:#f3f7f4;--card:#ffffff;--line:#d8e2db;--txt:#14201a;--mut:#46584e;--grn:#0b7a43;--grn2:#0b7a43;--acc:#0b7a43;--acc2:#0369a1;--vio:#6d28d9}
+  nav.top .themebtn{flex:none;width:44px;height:44px;min-height:44px;border-radius:999px;border:1px solid var(--line);
+    background:transparent;color:var(--txt);font-size:18px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+  nav.top .themebtn:active{transform:scale(.94)}
+  @media (max-width:560px){nav.top .brand{display:none}nav.top a.item{font-size:12.5px;padding:10px 2px}nav.top .themebtn{width:40px}}
+  html[data-theme="light"] body{background:
+    radial-gradient(700px 420px at 90% -10%, rgba(167,139,250,.20), transparent 60%),
+    radial-gradient(650px 420px at -10% 30%, rgba(34,211,238,.16), transparent 60%),
+    radial-gradient(700px 500px at 110% 110%, rgba(37,211,102,.20), transparent 60%),var(--bg)}
+  html[data-theme="light"] .glow{opacity:.55}
+  html[data-theme="light"] nav.top{background:rgba(255,255,255,.86);border-color:rgba(20,50,35,.12);
+    box-shadow:0 14px 34px rgba(20,60,40,.14), inset 0 1px 0 rgba(255,255,255,.7)}
+  html[data-theme="light"] nav.top a.item.on{color:#04150a;background:linear-gradient(120deg,#25d366,#5eead4);
+    box-shadow:0 6px 18px rgba(11,122,67,.30)}
+  html[data-theme="light"] h1 span{background:linear-gradient(92deg,#0b7a43 10%,#0369a1 55%,#6d28d9);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  html[data-theme="light"] .badge{background:rgba(37,211,102,.16);border-color:rgba(11,122,67,.40);color:#0b5c33}
+  html[data-theme="light"] .chat,html[data-theme="light"] .board,html[data-theme="light"] .how,
+  html[data-theme="light"] .box,html[data-theme="light"] .player,html[data-theme="light"] .cmd,
+  html[data-theme="light"] .track{background:linear-gradient(160deg,rgba(11,122,67,.045),rgba(255,255,255,0) 45%),var(--card);
+    border-color:var(--line);box-shadow:0 16px 36px rgba(20,60,40,.12), inset 0 1px 0 rgba(255,255,255,.8)}
+  html[data-theme="light"] footer{color:#54665b}
+  html[data-theme="light"] .msg.me{background:#c9f2d8;color:#10241a}
+  html[data-theme="light"] .msg.bot{background:#e9f1ec;color:#14201a}
+  html[data-theme="light"] .msg code{color:#0b5c33}
+  html[data-theme="light"] .board .msg{background:linear-gradient(150deg,#eef6f1,#e2eee6);color:#14201a;
+    box-shadow:0 10px 24px rgba(20,60,40,.10)}
+  html[data-theme="light"] .msg .meta{color:#0b5c33}
+  html[data-theme="light"] .how code{color:#0b5c33}
+  html[data-theme="light"] .how a{color:#0b6b3a}
+  html[data-theme="light"] input,html[data-theme="light"] textarea{background:#ffffff;color:var(--txt);border-color:var(--line)}
+  html[data-theme="light"] input::placeholder,html[data-theme="light"] textarea::placeholder{color:#71837a}
+  html[data-theme="light"] button{background:#e7efea;color:var(--txt);border-color:var(--line)}
+  html[data-theme="light"] button.main,html[data-theme="light"] .dl:not(.alt),
+  html[data-theme="light"] .add button,html[data-theme="light"] .ctrl button.main{
+    background:linear-gradient(120deg,#25d366,#2dd4bf);color:#04150a;border-color:transparent;
+    box-shadow:0 10px 24px rgba(11,122,67,.26)}
+  html[data-theme="light"] .dl.alt{background:#e7efea;color:var(--txt);border-color:var(--line)}
+  html[data-theme="light"] .seg{background:#e7efea;border-color:var(--line)}
+  html[data-theme="light"] .seg button{background:transparent;color:var(--mut)}
+  html[data-theme="light"] .seg button.on{background:#25d366;color:#04150a}
+  html[data-theme="light"] .chip{background:rgba(11,122,67,.06);border-color:var(--line)}
+  html[data-theme="light"] .chip b{color:#0b5c33}
+  html[data-theme="light"] #status.err{color:#b42318}
+  html[data-theme="light"] .ctrl button{background:#e7efea;color:var(--txt);border-color:var(--line)}
+  html[data-theme="light"] #fallback{background:#fff6dd;border-color:#e0c26a;color:#3a2f10}
+  html[data-theme="light"] .track.on{border-color:rgba(11,122,67,.55);
+    background:linear-gradient(120deg,rgba(37,211,102,.20),rgba(167,139,250,.16)),var(--card);
+    box-shadow:0 12px 28px rgba(11,122,67,.16)}
+  html[data-theme="light"] .note a{color:#0b6b3a!important}
+  html[data-theme="light"] .cmd code{color:#0b6b3a}
+  html[data-theme="light"] .menu .cmd code{color:var(--txt)}
+</style>
+<body>
+<div class="glow"></div>
+<div class="wrap">
+  <nav class="top"><a class="brand" href="/">strch<span>.</span></a><a class="item" href="/">Beranda</a><a class="item" href="/dl">Unduh</a><a class="item" href="/musik.html">Musik</a><a class="item on" href="/slang.html">Slang</a><a class="item" href="/chat.html">Chat</a><button class="themebtn" id="themeToggle" type="button" aria-label="Ganti ke mode terang" title="Mode terang">☀️</button></nav>
+  <span class="badge"><span class="dot"></span>Translator slengean</span>
+  <h1>slang<span>.</span></h1>
+  <p class="sub">Ketik bahasa biasa, keluar versi slengean. Bisa dibalik juga.</p>
+
+  <div class="box">
+    <div class="seg">
+      <button id="dirGaul" class="on" type="button">Biasa → Slengean</button>
+      <button id="dirBiasa" type="button">Slengean → Biasa</button>
+    </div>
+    <textarea id="inp" placeholder="Ketik di sini, mis. Aku tidak tahu kamu mau pergi ke mana" autocomplete="off"></textarea>
+    <div class="outlabel">Hasil</div>
+    <div id="out"></div>
+    <div class="row">
+      <button id="swap" type="button">⇅ Tukar</button>
+      <button id="copy" class="main" type="button">Salin hasil</button>
+    </div>
+    <div class="ex" id="examples"></div>
+    <p class="note">Kamus slang-nya lokal di halaman ini, nggak pakai server. Kata yang nggak ada di kamus dibiarkan apa adanya.</p>
+  </div>
+
+  <footer>
+    <span>strch.loc.cc/slang</span>
+    <span>translator slengean</span>
+  </footer>
+</div>
+<script>
+// Kamus frasa (dicek duluan, yang panjang menang) lalu kamus kata.
+const FRASE_GAUL = [
+  ["tidak apa apa","gpp"],["tidak apa-apa","gpp"],["nggak apa apa","gpp"],
+  ["terima kasih banyak","makasih banyak"],["terima kasih","makasih"],
+  ["selamat pagi","pagi"],["selamat siang","siang"],["selamat malam","malem"],
+  ["apa kabar","gimana kabar"],["bagaimana kabar","gimana kabar"],
+  ["sampai jumpa","dadah"],["hati hati","hati-hati"],["hati-hati ya","ati-ati ya"],
+  ["tidak bisa","gabisa"],["tidak mau","gamau"],["tidak tahu","gatau"],
+  ["tidak ada","gada"],["tidak usah","gausah"],["tidak perlu","gausah"],
+  ["mau pergi","mau cabut"],["pergi dulu","cabut dulu"],["pulang dulu","balik dulu"],
+  ["sedang apa","lagi apa"],["lagi apa","lagi ngapain"],["sedang apa","lagi ngapain"],
+  ["kenapa begitu","kenapa gitu"],["seperti itu","kek gitu"],["seperti ini","kek gini"],
+  ["yang mana","yg mana"],["di mana","dimana"],["ke mana","kemana"],["dari mana","darimana"],
+  ["untuk apa","buat apa"],["buat apa","buat apaan"],
+  ["sama sama","sama-sama"],["baik baik saja","baik-baik aja"],
+  ["pelan pelan","pelan-pelan"],["sebentar ya","bentar ya"],["tunggu sebentar","tunggu bentar"],
+  ["ayo pergi","gas"],["ayo berangkat","gas"],["cepat cepat","cepetan"],
+  ["jangan begitu","jangan gitu"],["jangan marah","jangan ngambek"],
+  ["aku sayang kamu","sayang lu"],["aku cinta kamu","cinta lu"],
+  ["tidak masalah","gpp"],["bukan masalah","gpp"],["tidak peduli","bodo amat"],
+  ["terserah kamu","terserah lu"],["terserah saja","terserah"],
+  ["minta maaf","maap"],["maaf ya","maap ya"],["tolong ya","please ya"],
+  ["sudah makan","udah makan"],["belum makan","blom makan"],
+  ["tidak enak","gaenak"],["enak sekali","enak bgt"],["bagus sekali","bagus bgt"],
+  ["lucu sekali","lucu bgt"],["capek sekali","capek bgt"],["lelah sekali","capek bgt"],
+  ["banyak sekali","banyak bgt"],["sedikit saja","dikit aja"],["sebentar saja","bentar aja"],
+  ["nanti saja","ntar aja"],["besok saja","besok aja"],["sekarang juga","sekarang"],
+  ["diam saja","diem aja"],["duduk saja","duduk aja"],
+  ["aku lapar","laper"],["aku haus","haus"],["aku ngantuk","ngantuk"],
+  ["aku capek","capek"],["aku lelah","capek"],["aku bosan","gabut"],
+  ["tidak punya uang","bokek"],["tidak punya duit","bokek"],["punya uang","punya duit"],
+  ["minta uang","minta duit"],["kirim uang","kirim duit"],
+  ["main game","mabar"],["bermain game","mabar"],
+  ["tidur dulu","tidur dulu"],["istirahat dulu","rebahan dulu"],
+  ["kerja dulu","nguli dulu"],["belajar dulu","belajar dulu"],
+  ["tidak mengerti","nggak ngerti"],["tidak paham","nggak paham"],
+  ["mengerti tidak","ngerti nggak"],["paham tidak","paham nggak"],
+  ["benar tidak","bener nggak"],["betul tidak","bener nggak"],
+  ["sudah belum","udah blom"],["mau tidak","mau nggak"],["bisa tidak","bisa nggak"],
+  ["ada tidak","ada nggak"],["jadi tidak","jadi nggak"],
+  ["begitu saja","gitu aja"],["begini saja","gini aja"],["seperti biasa","kek biasa"],
+  ["biasa saja","biasa aja"],["santai saja","santai aja"],["tenang saja","tenang aja"],
+  ["jangan khawatir","santai aja"],["tidak usah khawatir","santai aja"],
+  ["semoga berhasil","semangat"],["semangat ya","semangat"],
+  ["selamat ulang tahun","hbd"],["ulang tahun","ultah"],
+  ["hari ini","hari ini"],["malam ini","malem ini"],["pagi ini","pagi ini"],
+  ["kemarin malam","semalem"],["tadi malam","semalem"],["tadi pagi","tadi pagi"],
+  ["minggu depan","minggu depan"],["bulan depan","bulan depan"],
+  ["tidak jadi","gajadi"],["jadi pergi","jadi cabut"],
+  ["cepat pulang","cepet balik"],["pulang cepat","balik cepet"],
+  ["jangan lupa","jangan lupa"],["ingat ya","inget ya"],
+  ["hati hati di jalan","ati-ati di jalan"],["selamat jalan","ati-ati"],
+  ["sampai rumah","nyampe rumah"],["sudah sampai","udah nyampe"],["belum sampai","blom nyampe"],
+  ["di rumah","dirumah"],["di sekolah","disekolah"],["di kantor","dikantor"],
+  ["ke rumah","kerumah"],["ke sekolah","kesekolah"],
+  ["teman teman","temen-temen"],["teman-teman","temen-temen"],
+  ["anak anak","anak-anak"],["orang orang","orang-orang"],
+  ["baik baik","baik-baik"],["jalan jalan","jalan-jalan"],
+  ["makan makan","makan-makan"],["foto foto","foto-foto"],
+  ["tidak jelas","gajelas"],["tidak nyambung","ganyambung"],
+  ["bercanda saja","becanda doang"],["hanya bercanda","becanda doang"],
+  ["serius nih","seriusan"],["benar benar","beneran"],["sungguh sungguh","beneran"],
+  ["percaya deh","percaya dah"],["dengarkan dulu","dengerin dulu"],
+  ["lihat dulu","liat dulu"],["coba dulu","coba dulu"],["pikir dulu","mikir dulu"],
+  ["tunggu dulu","tunggu dulu"],["nanti dulu","ntar dulu"],["sebentar dulu","bentar dulu"],
+  ["sudah dulu ya","udah dulu ya"],["cukup dulu","cukup dulu"],
+  ["lain kali","lain kali"],["kapan kapan","kapan-kapan"],
+  ["di mana mana","dimana-mana"],["ke mana mana","kemana-mana"],
+  ["apa saja","apa aja"],["siapa saja","siapa aja"],["mana saja","mana aja"],
+  ["bagaimana pun","gimanapun"],["apa pun","apapun"],["siapa pun","siapapun"],
+  ["tidak pernah","nggak pernah"],["pernah tidak","pernah nggak"],
+  ["selalu saja","selalu aja"],["sering sekali","sering bgt"],
+  ["jarang sekali","jarang bgt"],["lama sekali","lama bgt"],["cepat sekali","cepet bgt"],
+  ["jauh sekali","jauh bgt"],["dekat sekali","deket bgt"],["mahal sekali","mahal bgt"],
+  ["murah sekali","murah bgt"],["susah sekali","susah bgt"],["sulit sekali","susah bgt"],
+  ["mudah sekali","gampang bgt"],["gampang sekali","gampang bgt"],
+  ["panas sekali","panas bgt"],["dingin sekali","dingin bgt"],
+  ["lapar sekali","laper bgt"],["haus sekali","haus bgt"],["ngantuk sekali","ngantuk bgt"],
+  ["senang sekali","seneng bgt"],["sedih sekali","sedih bgt"],
+  ["marah sekali","marah bgt"],["kesal sekali","kesel bgt"],
+  ["malu sekali","malu bgt"],["takut sekali","takut bgt"],
+  ["kaget sekali","kaget bgt"],["heran sekali","heran bgt"],
+  ["bingung sekali","bingung bgt"],["pusing sekali","pusing bgt"],
+  ["sakit sekali","sakit bgt"],["nyeri sekali","nyeri bgt"],
+  ["bagaimana caranya","gimana caranya"],["bagaimana ini","gimana ini"],
+  ["bagaimana dong","gimana dong"],["terus bagaimana","terus gimana"],
+  ["lalu bagaimana","terus gimana"],["jadi bagaimana","jadi gimana"],
+  ["kenapa sih","kenapa sih"],["apa sih","apaan sih"],["siapa sih","siapa sih"],
+  ["mana sih","mana sih"],["kapan sih","kapan sih"],
+  ["tidak apa","gpp"],["bukan apa apa","bukan apa-apa"],
+  ["sama saja","sama aja"],["beda sekali","beda bgt"],
+  ["lebih baik","mending"],["lebih enak","mending"],["lebih cepat","lebih cepet"],
+  ["paling bagus","paling bagus"],["paling enak","paling enak"],
+  ["kurang ajar","kurang ajar"],["tidak sopan","nggak sopan"],
+  ["jangan ganggu","jangan ganggu"],["ganggu saja","ganggu aja"],
+  ["pergi sana","cabut sana"],["pulang sana","balik sana"],
+  ["diam kamu","diem lu"],["diam dong","diem dong"],
+  ["cepat dong","cepet dong"],["ayo dong","ayo dong"],["tolong dong","tolong dong"],
+  ["mau dong","mau dong"],["ikut dong","ikut dong"],
+  ["boleh tidak","boleh nggak"],["boleh ya","boleh ya"],["boleh dong","boleh dong"],
+  ["tidak boleh","nggak boleh"],["jangan ya","jangan ya"],
+  ["iya deh","iya dah"],["oke deh","oke dah"],["baiklah","oke dah"],
+  ["siap deh","siap dah"],["gas deh","gas dah"],
+  ["nanti ya","ntar ya"],["besok ya","besok ya"],["sekarang ya","sekarang ya"],
+  ["dulu ya","dulu ya"],["ya sudah","yaudah"],["ya sudahlah","yaudah"],
+  ["sudahlah","udahlah"],["cukuplah","cukuplah"],
+  ["aku pergi","gw cabut"],["aku pulang","gw balik"],["aku tidur","gw tidur"],
+  ["aku makan","gw makan"],["aku mandi","gw mandi"],["aku kerja","gw kerja"],
+  ["kamu pergi","lu cabut"],["kamu pulang","lu balik"],["kamu tidur","lu tidur"],
+  ["kamu makan","lu makan"],["kamu mandi","lu mandi"],["kamu kerja","lu kerja"],
+  ["dia pergi","dia cabut"],["dia pulang","dia balik"],
+  ["kita pergi","kita cabut"],["kita pulang","kita balik"],
+  ["mereka pergi","mereka cabut"],["mereka pulang","mereka balik"]
+];
+const KATA_GAUL = {
+  "aku":"gw","saya":"gw","gue":"gw","kamu":"lu","anda":"lu","kau":"lu","engkau":"lu",
+  "dia":"dia","ia":"dia","mereka":"mereka","kita":"kita","kami":"kita",
+  "tidak":"nggak","tak":"nggak","bukan":"bukan","jangan":"jangan","belum":"blom",
+  "sudah":"udah","telah":"udah","sedang":"lagi","masih":"masih","akan":"bakal",
+  "mau":"mau","ingin":"pengen","hendak":"mau","bisa":"bisa","dapat":"bisa",
+  "harus":"harus","perlu":"perlu","boleh":"boleh","mungkin":"mungkin",
+  "kenapa":"kenapa","mengapa":"kenapa","bagaimana":"gimana","kapan":"kapan",
+  "siapa":"siapa","apa":"apa","mana":"mana","berapa":"berapa","apakah":"apa",
+  "karena":"soalnya","sebab":"soalnya","tapi":"tapi","tetapi":"tapi","namun":"tapi",
+  "dan":"sama","atau":"atau","juga":"juga","saja":"aja","hanya":"cuma","cuma":"doang",
+  "banget":"bgt","sekali":"bgt","sangat":"bgt","amat":"bgt","terlalu":"terlalu",
+  "sekalian":"sekalian","bersama":"bareng","bareng":"bareng",
+  "pergi":"cabut","pulang":"balik","datang":"dateng","kembali":"balik",
+  "berangkat":"cabut","jalan":"jalan","lari":"lari","duduk":"duduk","berdiri":"berdiri",
+  "tidur":"tidur","bangun":"bangun","makan":"makan","minum":"minum","mandi":"mandi",
+  "kerja":"kerja","belajar":"belajar","main":"main","bermain":"main",
+  "lihat":"liat","melihat":"ngeliat","dengar":"denger","mendengar":"ngedenger",
+  "bicara":"ngomong","berbicara":"ngomong","bilang":"bilang","berkata":"bilang",
+  "tanya":"nanya","bertanya":"nanya","jawab":"jawab","menjawab":"jawab",
+  "tahu":"tau","mengetahui":"tau","kenal":"kenal","mengerti":"ngerti","paham":"paham",
+  "pikir":"mikir","berpikir":"mikir","ingat":"inget","lupa":"lupa",
+  "suka":"suka","senang":"seneng","gembira":"seneng","sedih":"sedih",
+  "marah":"marah","kesal":"kesel","bosan":"gabut","lelah":"capek","capek":"capek",
+  "lapar":"laper","haus":"haus","ngantuk":"ngantuk","sakit":"sakit",
+  "takut":"takut","malu":"malu","kaget":"kaget","heran":"heran","bingung":"bingung",
+  "pusing":"pusing","mual":"mual","demam":"meriang","meriang":"meriang",
+  "uang":"duit","duit":"duit","harga":"harga","mahal":"mahal","murah":"murah",
+  "beli":"beli","jual":"jual","bayar":"bayar","gratis":"gratis","hutang":"utang",
+  "teman":"temen","sahabat":"bestie","pacar":"doi","istri":"bini","suami":"laki",
+  "anak":"anak","orang":"orang","cewek":"cewe","perempuan":"cewe","wanita":"cewe",
+  "cowok":"cowo","laki-laki":"cowo","pria":"cowo","ibu":"emak","bapak":"babe",
+  "ayah":"babe","kakak":"kakak","adik":"adek","nenek":"nenek","kakek":"kakek",
+  "rumah":"rumah","sekolah":"sekolah","kantor":"kantor","pasar":"pasar",
+  "jalan":"jalan","kota":"kota","desa":"kampung","kampung":"kampung",
+  "sekarang":"sekarang","nanti":"ntar","besok":"besok","kemarin":"kemaren",
+  "tadi":"tadi","dulu":"dulu","selalu":"selalu","sering":"sering","jarang":"jarang",
+  "pernah":"pernah","kadang":"kadang","kadang-kadang":"kadang-kadang",
+  "pagi":"pagi","siang":"siang","sore":"sore","malam":"malem","tengah":"tengah",
+  "hari":"hari","minggu":"minggu","bulan":"bulan","tahun":"tahun",
+  "bagus":"bagus","baik":"baik","enak":"enak","lezat":"enak","cantik":"cantik",
+  "ganteng":"ganteng","lucu":"lucu","keren":"keren","hebat":"keren",
+  "jelek":"jelek","buruk":"jelek","kotor":"kotor","bersih":"bersih",
+  "besar":"gede","kecil":"kecil","panjang":"panjang","pendek":"pendek",
+  "cepat":"cepet","lambat":"lemot","pelan":"pelan","jauh":"jauh","dekat":"deket",
+  "panas":"panas","dingin":"dingin","hangat":"anget","basah":"basah","kering":"kering",
+  "baru":"baru","lama":"lama","muda":"muda","tua":"tua","kaya":"sultan","miskin":"bokek",
+  "pintar":"pinter","bodoh":"bego","rajin":"rajin","malas":"males","malas-malasan":"mager",
+  "sibuk":"sibuk","santai":"santai","tenang":"tenang","ramai":"rame","sepi":"sepi",
+  "benar":"bener","betul":"bener","salah":"salah","jelas":"jelas","jelaskan":"jelasin","menjelaskan":"jelasin",
+  "mudah":"gampang","sulit":"susah","susah":"susah","gampang":"gampang",
+  "penting":"penting","biasa":"biasa","aneh":"aneh","lucu":"lucu",
+  "semua":"semua","banyak":"banyak","sedikit":"dikit","cukup":"cukup","kurang":"kurang",
+  "lebih":"lebih","paling":"paling","sama":"sama","beda":"beda","lain":"lain",
+  "ini":"ini","itu":"itu","sini":"sini","situ":"situ","sana":"sana",
+  "begini":"gini","begitu":"gitu","seperti":"kek","kayak":"kek",
+  "untuk":"buat","buat":"buat","dengan":"sama","tanpa":"tanpa","dari":"dari",
+  "ke":"ke","di":"di","pada":"di","oleh":"sama","tentang":"soal","soal":"soal",
+  "kalau":"kalo","jika":"kalo","apabila":"kalo","ketika":"pas","saat":"pas","waktu":"waktu",
+  "supaya":"biar","agar":"biar","biar":"biar","jadi":"jadi","terus":"terus","lalu":"terus",
+  "kemudian":"terus","akhirnya":"akhirnya","awalnya":"awalnya",
+  "memang":"emang","emang":"emang","sungguh":"beneran","benar-benar":"beneran",
+  "kira":"kira","rasanya":"kayaknya","sepertinya":"kayaknya","kayaknya":"kayaknya",
+  "maksudnya":"maksudnya","artinya":"artinya","contohnya":"contohnya",
+  "misalnya":"misalnya","pokoknya":"pokoknya","intinya":"intinya",
+  "tolong":"tolong","minta":"minta","kasih":"kasih","beri":"kasih","memberi":"ngasih",
+  "ambil":"ambil","mengambil":"ngambil","taruh":"taruh","simpan":"simpan",
+  "buka":"buka","tutup":"tutup","kirim":"kirim","terima":"terima","dapat":"dapet",
+  "cari":"cari","mencari":"nyari","temu":"ketemu","bertemu":"ketemu",
+  "tunggu":"tunggu","menunggu":"nunggu","coba":"coba","mencoba":"nyoba",
+  "pakai":"pake","memakai":"pake","gunakan":"pake","bikin":"bikin","buat":"buat",
+  "membuat":"bikin","kerja":"kerja","bekerja":"kerja",
+  "foto":"foto","gambar":"gambar","video":"video","lagu":"lagu","musik":"musik",
+  "film":"film","buku":"buku","cerita":"cerita","berita":"berita",
+  "makanan":"makanan","minuman":"minuman","kopi":"kopi","teh":"teh","nasi":"nasi",
+  "ayam":"ayam","ikan":"ikan","daging":"daging","sayur":"sayur","buah":"buah",
+  "motor":"motor","mobil":"mobil","sepeda":"sepeda","kereta":"kereta","pesawat":"pesawat",
+  "telepon":"telpon","ponsel":"hp","handphone":"hp","komputer":"komputer","laptop":"laptop",
+  "internet":"internet","wifi":"wifi","pulsa":"pulsa","kuota":"kuota",
+  "chat":"chat","pesan":"chat","kirim":"kirim","balas":"bales","membalas":"bales",
+  "telepon":"nelpon","menelpon":"nelpon","hubungi":"hubungin",
+  "janji":"janji","berjanji":"janji","percaya":"percaya","ragu":"ragu",
+  "harap":"harap","berharap":"ngarep","ingin":"pengen","mimpi":"mimpi",
+  "cinta":"cinta","sayang":"sayang","rindu":"kangen","kangen":"kangen",
+  "benci":"benci","iri":"iri","cemburu":"cemburu","bangga":"bangga",
+  "maaf":"maap","terima":"terima","kasih":"kasih","selamat":"selamat",
+  "silakan":"silakan","monggo":"monggo","ayo":"ayo","mari":"ayo",
+  "diam":"diem","berisik":"berisik","ribut":"ribut","ribut-ribut":"ribut",
+  "bercanda":"becanda","bermain":"main","tertawa":"ketawa","menangis":"nangis",
+  "senyum":"senyum","teriak":"teriak","berteriak":"teriak",
+  "berhenti":"berenti","lanjut":"lanjut","melanjutkan":"lanjut",
+  "mulai":"mulai","selesai":"beres","beres":"beres","habis":"abis","tamat":"tamat",
+  "ulang":"ulang","lagi":"lagi","kembali":"balik","pulang":"balik",
+  "keluar":"keluar","masuk":"masuk","naik":"naik","turun":"turun",
+  "jatuh":"jatuh","bangkit":"bangun","duduk":"duduk","berdiri":"berdiri",
+  "tidur":"tidur","bangun":"bangun","rebahan":"rebahan","istirahat":"istirahat",
+  "mandi":"mandi","cuci":"cuci","masak":"masak","memasak":"masak",
+  "belanja":"belanja","jalan-jalan":"jalan-jalan","liburan":"liburan",
+  "kerja":"kerja","kuliah":"kuliah","sekolah":"sekolah","ujian":"ujian",
+  "tugas":"tugas","pekerjaan":"kerjaan","kantor":"kantor","bos":"bos",
+  "gaji":"gaji","bonus":"bonus","lembur":"lembur","cuti":"cuti",
+  "sakit":"sakit","sehat":"sehat","obat":"obat","dokter":"dokter","rumah":"rumah",
+  "capek":"capek","lelah":"capek","ngantuk":"ngantuk","lapar":"laper","haus":"haus",
+  "kenyang":"kenyang","mabuk":"mabuk","pusing":"pusing","mual":"mual",
+  "senang":"seneng","sedih":"sedih","marah":"marah","kesal":"kesel","jengkel":"kesel",
+  "takut":"takut","berani":"berani","malu":"malu","bangga":"bangga",
+  "kaget":"kaget","heran":"heran","bingung":"bingung","ragu":"ragu",
+  "yakin":"yakin","pasti":"pasti","mungkin":"mungkin","barangkali":"mungkin",
+  "kira-kira":"kira-kira","sekitar":"sekitar","hampir":"hampir","nyaris":"nyaris",
+  "sudah":"udah","belum":"blom","sedang":"lagi","akan":"bakal","baru":"baru",
+  "langsung":"langsung","segera":"segera","cepat":"cepet","perlahan":"pelan-pelan",
+  "pelan-pelan":"pelan-pelan","hati-hati":"ati-ati","waspada":"waspada",
+  "jangan":"jangan","tidak":"nggak","bukan":"bukan","belum":"blom","tanpa":"tanpa",
+  "harus":"harus","wajib":"wajib","perlu":"perlu","boleh":"boleh","dilarang":"dilarang",
+  "mau":"mau","ingin":"pengen","hendak":"mau","berniat":"niat","niat":"niat",
+  "bisa":"bisa","mampu":"bisa","sanggup":"bisa","gagal":"gagal","berhasil":"berhasil",
+  "menang":"menang","kalah":"kalah","seri":"seri","juara":"juara",
+  "main":"main","bermain":"main","tanding":"tanding","pertandingan":"match",
+  "tim":"tim","pemain":"player","gol":"gol","skor":"skor",
+  "game":"game","permainan":"game","level":"level","musuh":"musuh",
+  "menang":"menang","kalah":"kalah","seri":"seri"
+};
+// Kamus balik: slengean -> biasa (dibangun dari kamus di atas + varian)
+const KATA_BIASA = {
+  "gw":"aku","gue":"aku","gua":"aku","lu":"kamu","lo":"kamu","elu":"kamu",
+  "nggak":"tidak","gak":"tidak","ga":"tidak","kagak":"tidak","ngga":"tidak","enggak":"tidak",
+  "blom":"belum","belom":"belum","udah":"sudah","dah":"sudah","udh":"sudah",
+  "bgt":"banget","bngt":"banget","pengen":"ingin","pngn":"ingin","mager":"malas-malasan",
+  "gabut":"bosan","bokek":"tidak punya uang","duit":"uang","temen":"teman","bestie":"sahabat",
+  "doi":"pacar","bini":"istri","cewe":"perempuan","cowo":"laki-laki","emak":"ibu","babe":"bapak",
+  "adek":"adik","kampung":"desa","malem":"malam","kemaren":"kemarin","ntar":"nanti","tar":"nanti",
+  "cabut":"pergi","balik":"pulang","dateng":"datang","liat":"lihat","ngeliat":"melihat",
+  "denger":"dengar","ngomong":"bicara","nanya":"bertanya","tau":"tahu","ngerti":"mengerti",
+  "mikir":"berpikir","inget":"ingat","seneng":"senang","kesel":"kesal","laper":"lapar",
+  "gede":"besar","cepet":"cepat","lemot":"lambat","deket":"dekat","anget":"hangat",
+  "sultan":"kaya","pinter":"pintar","bego":"bodoh","males":"malas","rame":"ramai",
+  "bener":"benar","gampang":"mudah","dikit":"sedikit","gini":"begini","gitu":"begitu",
+  "kek":"seperti","kalo":"kalau","pas":"ketika","biar":"supaya","emang":"memang",
+  "beneran":"sungguh","kayaknya":"sepertinya","ngasih":"memberi","ngambil":"mengambil",
+  "nyari":"mencari","ketemu":"bertemu","nunggu":"menunggu","nyoba":"mencoba","pake":"pakai",
+  "hp":"ponsel","bales":"balas","nelpon":"menelpon","hubungin":"hubungi","ngarep":"berharap",
+  "kangen":"rindu","maap":"maaf","diem":"diam","becanda":"bercanda","ketawa":"tertawa",
+  "nangis":"menangis","berenti":"berhenti","beres":"selesai","abis":"habis",
+  "ati-ati":"hati-hati","gpp":"tidak apa-apa","makasih":"terima kasih","gimana":"bagaimana",
+  "gatau":"tidak tahu","gabisa":"tidak bisa","gamau":"tidak mau","gada":"tidak ada",
+  "gausah":"tidak usah","gajadi":"tidak jadi","gajelas":"tidak jelas","ganyambung":"tidak nyambung",
+  "gaenak":"tidak enak","yaudah":"ya sudah","udahlah":"sudahlah","dadah":"sampai jumpa",
+  "hbd":"selamat ulang tahun","ultah":"ulang tahun","mabar":"main game","nguli":"kerja",
+  "rebahan":"istirahat","soalnya":"karena","doang":"saja","aja":"saja","cuma":"hanya",
+  "bareng":"bersama","soal":"tentang","bikin":"membuat","kerjaan":"pekerjaan",
+  "match":"pertandingan","player":"pemain","meriang":"demam","sih":"sih","dong":"dong",
+  "deh":"deh","dah":"sudah","nih":"ini","tuh":"itu","kok":"kenapa","lho":"lho",
+  "anjir":"astaga","anjay":"astaga","wkwk":"haha","wkwkwk":"hahaha","haha":"haha",
+  "mantap":"bagus","mantul":"bagus sekali","gas":"ayo berangkat","gaskeun":"ayo berangkat",
+  "santuy":"santai","kuy":"ayo","yuk":"ayo","skuy":"ayo","cabs":"pergi","otw":"dalam perjalanan",
+  "fyi":"sekadar info","btw":"ngomong-ngomong","cmiiw":"koreksi kalau salah",
+  "sabi":"bisa","santuy":"santai","gercep":"gerak cepat","mager":"malas bergerak",
+  "bucin":"budak cinta","php":"pemberi harapan palsu","pdkt":"pendekatan",
+  "kepo":"ingin tahu","julid":"iri","nyinyir":"sinis","receh":"lucu sederhana",
+  "garing":"tidak lucu","baper":"terbawa perasaan","galau":"gelisah","bete":"kesal",
+  "ilfil":"hilang perasaan","salting":"salah tingkah","geer":"merasa besar kepala",
+  "lebay":"berlebihan","alay":"berlebihan","norak":"kampungan","cupu":"payah",
+  "noob":"pemula","pro":"ahli","gg":"bagus sekali","ez":"mudah","santuy":"santai","jelasin":"jelaskan","kemana":"ke mana","dimana":"di mana","darimana":"dari mana","dirumah":"di rumah","kerumah":"ke rumah","disekolah":"di sekolah","kesekolah":"ke sekolah","dikantor":"di kantor"
+};
+const FRASE_BIASA = [
+  ["gpp","tidak apa-apa"],["makasih banyak","terima kasih banyak"],["makasih","terima kasih"],
+  ["gimana kabar","apa kabar"],["ati-ati ya","hati-hati ya"],["ati-ati di jalan","hati-hati di jalan"],
+  ["lagi ngapain","sedang apa"],["kenapa gitu","kenapa begitu"],["kek gitu","seperti itu"],
+  ["kek gini","seperti ini"],["yg mana","yang mana"],["buat apaan","untuk apa"],
+  ["baik-baik aja","baik-baik saja"],["bentar ya","sebentar ya"],["tunggu bentar","tunggu sebentar"],
+  ["jangan gitu","jangan begitu"],["jangan ngambek","jangan marah"],
+  ["sayang lu","aku sayang kamu"],["cinta lu","aku cinta kamu"],["bodo amat","tidak peduli"],
+  ["terserah lu","terserah kamu"],["maap ya","maaf ya"],["please ya","tolong ya"],
+  ["udah makan","sudah makan"],["blom makan","belum makan"],
+  ["gimana caranya","bagaimana caranya"],["gimana ini","bagaimana ini"],["gimana dong","bagaimana dong"],
+  ["terus gimana","terus bagaimana"],["jadi gimana","jadi bagaimana"],
+  ["apaan sih","apa sih"],["bukan apa-apa","bukan apa-apa"],["sama aja","sama saja"],
+  ["mending","lebih baik"],["diem lu","diam kamu"],["cepet dong","cepat dong"],
+  ["boleh nggak","boleh tidak"],["iya dah","iya deh"],["oke dah","oke deh"],
+  ["siap dah","siap deh"],["gas dah","gas deh"],["ntar ya","nanti ya"],["dulu ya","dulu ya"],
+  ["gw cabut","aku pergi"],["gw balik","aku pulang"],["lu cabut","kamu pergi"],["lu balik","kamu pulang"],
+  ["dia cabut","dia pergi"],["dia balik","dia pulang"],["kita cabut","kita pergi"],["kita balik","kita pulang"],
+  ["udah nyampe","sudah sampai"],["blom nyampe","belum sampai"],["nyampe rumah","sampai rumah"],
+  ["temen-temen","teman-teman"],["cuma becanda doang","hanya bercanda"],["becanda doang","hanya bercanda"],["seriusan","serius"],
+  ["percaya dah","percaya deh"],["dengerin dulu","dengarkan dulu"],["liat dulu","lihat dulu"],
+  ["mikir dulu","pikir dulu"],["ntar dulu","nanti dulu"],["bentar dulu","sebentar dulu"],
+  ["udah dulu ya","sudah dulu ya"],["kapan-kapan","kapan-kapan"],["dimana-mana","di mana-mana"],
+  ["apa aja","apa saja"],["siapa aja","siapa saja"],["mana aja","mana saja"],
+  ["nggak pernah","tidak pernah"],["pernah nggak","pernah tidak"],["selalu aja","selalu saja"],
+  ["ngerti nggak","mengerti tidak"],["paham nggak","paham tidak"],["bener nggak","benar tidak"],
+  ["udah blom","sudah belum"],["mau nggak","mau tidak"],["bisa nggak","bisa tidak"],
+  ["ada nggak","ada tidak"],["jadi nggak","jadi tidak"],["gitu aja","begitu saja"],
+  ["gini aja","begini saja"],["kek biasa","seperti biasa"],["biasa aja","biasa saja"],
+  ["santai aja","santai saja"],["tenang aja","tenang saja"],["diem aja","diam saja"],
+  ["dikit aja","sedikit saja"],["bentar aja","sebentar saja"],["ntar aja","nanti saja"],
+  ["besok aja","besok saja"],["cepetan","cepat-cepat"],["cabut dulu","pergi dulu"],
+  ["balik dulu","pulang dulu"],["rebahan dulu","istirahat dulu"],["nguli dulu","kerja dulu"]
+];
+
+function jagaKapital(asli, hasil) {
+  if (!asli) return hasil;
+  if (asli === asli.toUpperCase() && asli.length > 1) return hasil.toUpperCase();
+  if (asli[0] === asli[0].toUpperCase()) return hasil.charAt(0).toUpperCase() + hasil.slice(1);
+  return hasil;
+}
+function terjemah(teks, frasa, kata) {
+  if (!teks.trim()) return "";
+  let hasil = " " + teks + " ";
+  const urut = frasa.slice().sort((a,b) => b[0].length - a[0].length);
+  for (const [dari, ke] of urut) {
+    const pola = new RegExp("(?<![A-Za-z-])" + dari.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![A-Za-z-])", "gi");
+    hasil = hasil.replace(pola, m => jagaKapital(m, ke));
+  }
+  hasil = hasil.replace(/[A-Za-z]+(?:-[A-Za-z]+)*/g, m => {
+    const k = kata[m.toLowerCase()];
+    return k ? jagaKapital(m, k) : m;
+  });
+  return hasil.trim().replace(/\s+([,.!?;:])/g, "$1");
+}
+const keGaul = t => terjemah(t, FRASE_GAUL, KATA_GAUL);
+const keBiasa = t => terjemah(t, FRASE_BIASA, KATA_BIASA);
+
+let arahGaul = true;
+const inp = document.getElementById("inp"), out = document.getElementById("out");
+function render() {
+  out.textContent = arahGaul ? keGaul(inp.value) : keBiasa(inp.value);
+}
+function setArah(gaul) {
+  arahGaul = gaul;
+  document.getElementById("dirGaul").classList.toggle("on", gaul);
+  document.getElementById("dirBiasa").classList.toggle("on", !gaul);
+  inp.placeholder = gaul
+    ? "Ketik di sini, mis. Aku tidak tahu kamu mau pergi ke mana"
+    : "Ketik di sini, mis. gw gatau lu mau cabut kemana";
+  render();
+}
+document.getElementById("dirGaul").onclick = () => setArah(true);
+document.getElementById("dirBiasa").onclick = () => setArah(false);
+inp.addEventListener("input", render);
+document.getElementById("swap").onclick = () => {
+  inp.value = out.textContent;
+  setArah(!arahGaul);
+};
+document.getElementById("copy").onclick = async e => {
+  if (!out.textContent) return;
+  try { await navigator.clipboard.writeText(out.textContent); e.target.textContent = "Kesalin ✓"; }
+  catch (err) { e.target.textContent = "Gagal nyalin"; }
+  setTimeout(() => e.target.textContent = "Salin hasil", 1600);
+};
+const CONTOH = [
+  "Aku tidak tahu kamu mau pergi ke mana, aku capek sekali hari ini",
+  "Terima kasih banyak, nanti saja kita makan bersama, aku belum makan",
+  "Kenapa begitu? Aku tidak mengerti, tolong jelaskan pelan-pelan",
+  "gw gatau lu mau cabut kemana, gw capek bgt hari ini",
+  "makasih banyak, ntar aja kita makan bareng, gw blom makan"
+];
+const exBox = document.getElementById("examples");
+CONTOH.forEach(c => {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = c.length > 42 ? c.slice(0,42) + "…" : c;
+  b.title = c;
+  b.onclick = () => {
+    const gaul = /\b(gw|lu|gatau|blom|bgt|makasih|ntar)\b/.test(c);
+    setArah(!gaul);
+    inp.value = c; render();
+  };
+  exBox.appendChild(b);
+});
+render();
+</script>
+<script>
+(function(){
+  var btn=document.getElementById('themeToggle');
+  function sync(){
+    var light=document.documentElement.dataset.theme==='light';
+    if(btn){btn.textContent=light?'🌙':'☀️';
+      btn.setAttribute('aria-label',light?'Ganti ke mode gelap':'Ganti ke mode terang');
+      btn.title=light?'Mode gelap':'Mode terang';}
+    var m=document.querySelector('meta[name="theme-color"]');
+    if(m)m.setAttribute('content',light?'#f3f7f4':'#070a0e');
+  }
+  if(btn)btn.addEventListener('click',function(){
+    var light=document.documentElement.dataset.theme==='light';
+    if(light){delete document.documentElement.dataset.theme;}
+    else{document.documentElement.dataset.theme='light';}
+    try{localStorage.setItem('strch-theme',light?'dark':'light');}catch(e){}
+    sync();
+  });
+  sync();
+})();
+</script>
+</body>
+</html>
